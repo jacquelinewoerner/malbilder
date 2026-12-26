@@ -1,6 +1,6 @@
-// Liest motive/JJJJ-MM-TT.js, prueft die Motive und schreibt bilder.json (nur Zeichendaten, kein Code).
+// Liest motive/JJJJ-MM-TT.js (morgens) und JJJJ-MM-TT-abend.js, prueft die Motive und schreibt bilder.json (nur Zeichendaten, kein Code).
 import{readdirSync,writeFileSync}from'node:fs';import{fileURLToPath,pathToFileURL}from'node:url';import{dirname,join}from'node:path';
-const W=join(dirname(fileURLToPath(import.meta.url)),'..'),TAGE=30,CATS=['mode','essen','tiere','orte','muster'];
+const W=join(dirname(fileURLToPath(import.meta.url)),'..'),TAGE=14,CATS=['mode','essen','tiere','orte','muster'];
 const n=v=>{if(!Number.isFinite(v))throw Error('Zahl fehlt: '+v);return Math.round(v*100)/100},kurz=d=>{if(/NaN|undefined|Infinity/.test(d))throw Error('Pfad kaputt: '+d.slice(0,60));return d.replace(/-?\d+\.\d+/g,z=>String(Math.round(z*10)/10))};
 function aufnahme(x){let o=[];const used=new Set,f=i=>{if(!Number.isInteger(i)||i<0||i>=x.pal.length)throw Error(`${x.id}: Farbindex ${i}`);used.add(i);return i};
   const unter=g=>{const v=o;o=[];g();const k=o;o=v;return k};
@@ -8,7 +8,7 @@ function aufnahme(x){let o=[];const used=new Set,f=i=>{if(!Number.isInteger(i)||
     at:(X,Y,t,s,g)=>{const[u,v]=Array.isArray(s)?s:[s,s];o.push(['at',n(X),n(Y),n(t),n(u),n(v),unter(g)])},clip:(d,g)=>o.push(['clip',kurz(d),unter(g)])};
   x.draw(a);const leer=x.pal.map((_,i)=>i).filter(i=>!used.has(i));if(leer.length)console.log(`Hinweis ${x.id}: ungenutzte Farben ${leer}`);return o}
 const seit=t=>{const d=new Date(t+'T12:00:00Z');d.setUTCDate(d.getUTCDate()-19);return d.toISOString().slice(0,10)}; // Die App zeigt 21 Tage lang "Neu", so sind es 2.
-const ids=new Set,alle=[];for(const f of readdirSync(join(W,'motive')).filter(f=>/^\d{4}-\d\d-\d\d\.js$/.test(f)).sort()){const tag=f.slice(0,10);
+const ids=new Set,alle=[];for(const f of readdirSync(join(W,'motive')).filter(f=>/^\d{4}-\d\d-\d\d(-abend)?\.js$/.test(f)).sort((a,b)=>a.replace('.js','')<b.replace('.js','')?-1:1)){const tag=f.slice(0,10);
   for(const x of(await import(pathToFileURL(join(W,'motive',f)))).default){
     if(!/^[a-z0-9-]{3,40}$/.test(x.id)||ids.has(x.id))throw Error('Kennung ungueltig oder doppelt: '+x.id);ids.add(x.id);
     if(!x.name||x.name.length>40||![1,2,3].includes(x.lv)||!CATS.includes(x.cat)||x.pal.length<2||x.pal.length>40||!x.pal.every(c=>/^#[0-9a-f]{6}$/i.test(c)))throw Error('Angaben ungueltig: '+x.id);

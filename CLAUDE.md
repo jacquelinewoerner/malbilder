@@ -4,12 +4,12 @@ Ziel: hübsche, klar erkennbare flache Illustrationen, die als Malen nach Zahlen
 
 ## Ablauf
 1. Letzte Dateien in `motive/` ansehen: Stil übernehmen, vorhandene Motive nicht wiederholen.
-2. Neue Datei `motive/JJJJ-MM-TT.js` (heutiges Datum, Berlin) mit `export default [ ... ]` anlegen. Gibt es sie schon, nichts tun.
+2. Neue Datei (heutiges Datum, Berlin) mit `export default [ ... ]` anlegen: morgens `motive/JJJJ-MM-TT.js`, abends (ab 15 Uhr) `motive/JJJJ-MM-TT-abend.js`. Gibt es sie schon, nichts tun.
 3. `node werkzeug/bauen.mjs` prüft alles und schreibt `bilder.json`. Fehler beheben.
-4. `python3 werkzeug/vorschau.py JJJJ-MM-TT /tmp/v.png` und das Bild ansehen. Unschönes einmal nachbessern, misslungene Motive ersetzen, dann erneut bauen.
+4. `python3 werkzeug/vorschau.py JJJJ-MM-TT /tmp/v.png` (abends `JJJJ-MM-TT-abend`) und das Bild ansehen. Unschönes einmal nachbessern, misslungene Motive ersetzen, dann erneut bauen.
 5. Nur die neue Motivdatei und `bilder.json` committen und auf `main` pushen (die App liest `main`).
 
-## Mischung: 10 Motive am Tag
+## Mischung: 10 Motive je Durchgang, morgens und abends
 - 4 einfache (`lv:1`, etwa 25 bis 60 Felder, ein großes Hauptmotiv)
 - 4 mittlere (`lv:2`, etwa 100 bis 250 Felder)
 - 2 detaillierte (`lv:3`, etwa 250 bis 500 Felder, ganze Szenen mit wiederholten Elementen in Schleifen)
