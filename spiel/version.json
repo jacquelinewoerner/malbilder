@@ -1,0 +1,14 @@
+{
+ "nummer": 1,
+ "dateien": {
+  "art.js": "fcb83ddcb30115ff7ea1d91c6d315823b8922aba65c408d8a41a99f88d717ae4",
+  "art2.js": "803beec9afc9f8a3f01a0a9d8cbe5c80624071049f075f74a547b892f932f6b6",
+  "art3.js": "8903ce674ea79362bc834c1e3e7edd187bde644321aa7bbe71c31e9730104537",
+  "dancing-script-latin-700-normal.woff2": "f6f36ee2cede94cc4a3864ecba059487a69ee6b0f67d2b2588e8aabd2ef6c389",
+  "hintergrund.jpg": "91c8c6ce052319f939158a1a4c2d254970d3d12080192ee2ac711e2585347524",
+  "index.html": "6c80f43d3a9b9f7f85fb1e89b3736b8f6703b328f5b80fa95435c495da6a9be5",
+  "nunito-latin-600-normal.woff2": "1911f2fa39378f3d5943a2825e477b26cc4ef75151c3463d665b618edbf46f89",
+  "nunito-latin-700-normal.woff2": "8464035d66df964f13cab37fb65e2f5c015d272f5dab25632640b37db804f0a2",
+  "nunito-latin-800-normal.woff2": "c67319f41da50e4100b40203c31b289223758c4ba524b480c733186a83dfaac5"
+ }
+}

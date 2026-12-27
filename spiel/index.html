@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>My happy Place</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<style>
+@font-face{font-family:Nunito;font-weight:600;src:url(nunito-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:Nunito;font-weight:700;src:url(nunito-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:Nunito;font-weight:800;src:url(nunito-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:'Dancing Script';font-weight:700;src:url(dancing-script-latin-700-normal.woff2) format('woff2')}
+:root{color-scheme:light dark;--schleier:light-dark(#ffffff52,#241a30b8);--schleier2:light-dark(#ffffff8f,#241a30cc);--bg:linear-gradient(var(--schleier2),var(--schleier2)),url(hintergrund.jpg) center/cover;--desk:var(--bg);--card:light-dark(#fff,#3b3047);--ink:light-dark(#3a2b42,#f8f0f6);--on:light-dark(#3a2b42,#fff);--sun:light-dark(#4a7088,#b4d3e5);--sunink:light-dark(#fff,#2b2033);--bar:light-dark(#fff,#30273b);--soft:light-dark(#f5e6ec,#54465f);--chip:light-dark(#ffffffa6,#ffffff1f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+html{background:light-dark(#f4dbe3,#2b2036)}
+body::before{content:'';position:fixed;inset:0;z-index:-1;background:linear-gradient(var(--schleier),var(--schleier)),url(hintergrund.jpg) center/cover}
+body{margin:0;color:var(--ink);font:700 16px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible,label:focus-within{outline:3px solid var(--sun);outline-offset:2px}
+h1,h2{font-weight:800;line-height:1.1;margin:0}#home h1{font-family:'Dancing Script',Nunito,cursive;font-weight:700;letter-spacing:.2px}
+.btn{min-height:48px;padding:0 20px;border-radius:24px;background:var(--sun);color:var(--sunink);font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.quiet{background:var(--soft);color:var(--ink)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#home{min-height:100%;padding:0 0 40px}
+.wrap{max-width:1100px;margin:auto;padding:0 16px}
+#home header{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:center;justify-content:space-between;color:var(--on);padding-top:26px;padding-bottom:18px}
+#home h1{font-size:clamp(44px,11vw,68px)}
+#home .kopf{display:flex;flex-wrap:wrap;gap:10px}
+#cards h2{grid-column:1/-1;color:var(--on);font-size:26px;padding-top:14px}#cards h2:first-child{padding-top:0}
+#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:14px}
+.card{position:relative;background:var(--card);border-radius:18px;padding:8px 8px 10px;text-align:left;display:block;width:100%}
+.card canvas,.card img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px;background:#fff}
+.card b{display:block;padding:8px 4px 6px;font-weight:800}
+.meter{display:block;height:10px;border-radius:5px;background:var(--soft);margin:0 4px;overflow:hidden}.meter i{display:block;height:100%;background:var(--sun);border-radius:5px}
+#mode{background:var(--card);color:var(--ink)}#mode button{flex:1;font-size:17px}.pix{image-rendering:pixelated}
+#neu{background:var(--sun);color:var(--sunink);border-radius:18px;padding:12px 18px;margin:0 0 16px}
+#home{padding-bottom:110px}
+#nav{position:fixed;left:0;right:0;bottom:0;z-index:2;display:flex;justify-content:center;background:var(--card);color:var(--ink);padding:6px 8px max(6px,env(safe-area-inset-bottom));box-shadow:0 -2px 14px #0002}
+#nav button{position:relative;flex:1;max-width:190px;min-height:54px;border-radius:16px;display:grid;justify-items:center;align-content:center;gap:1px;font-size:14px;font-weight:800}
+#nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+#nav [aria-pressed=true]{background:var(--sun);color:var(--sunink)}
+#nav i{position:absolute;left:calc(50% + 10px);top:3px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#e8434f;color:#fff;font:800 13px/22px Nunito,sans-serif;text-align:center}#nav i:empty{display:none}
+#wahl{position:fixed;left:0;right:0;bottom:0;z-index:3;display:flex;gap:8px;justify-content:center;background:var(--card);color:var(--ink);padding:9px max(10px,env(safe-area-inset-right)) max(9px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));box-shadow:0 -2px 14px #0002}
+#wahl .btn{padding:0 14px;white-space:nowrap}#wZurueck{flex:1;max-width:320px;white-space:normal;line-height:1.15}#wZurueck:disabled{opacity:.45}#wZurueck[data-sure="1"]{background:#c92f3b;color:#fff}
+.wzeile{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--on);font-weight:700}
+.haken{position:absolute;right:14px;top:14px;width:36px;height:36px;border-radius:50%;background:#fff;border:3px solid #3a2b42;display:grid;place-items:center;pointer-events:none}.haken svg{width:22px;height:22px;fill:none;stroke:#3a2b42;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;visibility:hidden}
+[aria-pressed=true]>.haken{background:var(--sun)}[aria-pressed=true]>.haken svg{visibility:visible}.card[aria-pressed=true]{outline:5px solid var(--sun);outline-offset:-1px}
+#cards .leer{grid-column:1/-1;background:var(--card);border-radius:18px;padding:26px 20px;text-align:center}#cards .leer p{margin:0 0 16px}
+.art{position:absolute;left:14px;top:14px;background:#fff;color:#3a2b42;border-radius:13px;padding:2px 10px;font-size:13px;font-weight:800}
+#einWrap{margin-bottom:16px}
+#einKnopf{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:0 16px;border-radius:26px;background:var(--card);color:var(--ink);font-weight:800;text-align:left}
+#einKnopf svg{width:26px;height:26px;flex:none;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}#einKnopf small{flex:1;text-align:right;font-size:14px;font-weight:700;opacity:.72;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#einKnopf .pfeil{transition:transform .2s}#einKnopf[aria-expanded=true] .pfeil{transform:rotate(180deg)}
+#ein{margin-top:10px;padding:16px;border-radius:26px;background:var(--chip);color:var(--on);display:grid;gap:18px}#ein .btn{flex:1 1 auto}
+#stufeRow,#modeRow{font-weight:800}#stufeRow span,#modeRow span{display:block;margin-bottom:6px}#stufe,#art{background:var(--card);color:var(--ink)}#stufe button,#art button{flex:1;padding:0 4px}#art{margin-bottom:18px}
+.wart{opacity:.35}
+#cats{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}#cats button{min-height:44px;padding:0 17px;border-radius:22px;background:var(--chip);color:var(--on);font-weight:800}#cats [aria-pressed=true]{background:var(--sun);color:var(--sunink)}
+.cell{position:relative}.del{position:absolute;right:14px;top:14px;min-width:44px;height:44px;padding:0 12px;border-radius:22px;background:#fff;color:#3a2b42;font-weight:800}
+#home footer{color:var(--on);padding-top:22px;font-weight:600;font-size:15px}
+</style>
+<main id="home">
+<header class="wrap"><h1 id="titel">Malen nach Zahlen</h1></header>
+<input id="file" type="file" accept="image/*" style="position:absolute;opacity:0;width:1px;height:1px">
+<div class="wrap" id="einWrap"><button id="einKnopf" aria-expanded="false" aria-controls="ein"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg><span>Einstellungen</span><small id="einText"></small><svg class="pfeil" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+<div id="ein" hidden><div class="kopf" id="kopf"><button class="btn" id="mehr" hidden>10 neue Fotos laden</button><label class="btn" for="file">Eigenes Foto ausmalen</label></div><div id="stufeRow" hidden><span>Was soll nachgeladen werden?</span><div class="seg" id="art"><button data-a="foto">Fotos</button><button data-a="gemaelde">Gemälde</button><button data-a="mode">Mode</button><button data-a="comic">Comic</button></div><span>Geladene Bilder malen als</span><div class="seg" id="stufe"><button data-s="einfach">Einfach</button><button data-s="mittel">Mittel</button><button data-s="foto">Wie Foto</button></div></div><div id="modeRow"><span>Art des Malbilds</span><div class="seg" id="mode"><button data-m="">Felder</button><button data-m="px">Pixel</button></div></div></div></div>
+<div class="wrap" id="neuRow"><p id="neu" role="status" hidden></p></div>
+<div class="wrap" id="cats"></div>
+<div class="wrap" id="cards"></div>
+<footer class="wrap">Deine Bilder und Fotos bleiben auf diesem Gerät. Der Fortschritt wird beim Malen automatisch gespeichert.<span id="quelle" hidden> Fotos: Unsplash über Wikimedia Commons (CC0). Gemälde und Modezeichnungen: gemeinfrei, über Wikimedia Commons. <span id="fassungText"></span></span></footer>
+<nav id="nav" aria-label="Bereiche"><button data-t="neu"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>Entdecken</span></button><button data-t="arbeit"><svg viewBox="0 0 24 24"><path d="M4 20l1-5L16 4l4 4L9 19zM14 6l4 4"/></svg><span>In Arbeit</span><i></i></button><button data-t="fertig"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5.5-6.5"/></svg><span>Fertig</span><i></i></button></nav>
+<div id="wahl" hidden><button class="btn quiet" id="wAb">Abbrechen</button><button class="btn quiet" id="wAlle">Alle</button><button class="btn" id="wZurueck">Zurücksetzen</button></div>
+</main>
+<style>
+#game{position:fixed;inset:0;background:var(--desk);display:flex;flex-direction:column}
+#stage{position:relative;flex:1;overflow:hidden;touch-action:none}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.bar{display:flex;align-items:center;gap:6px;background:var(--bar);padding:6px 10px}
+.ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;flex:none}
+.ic svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+:is(#stein,#orig)[aria-pressed=true]{background:var(--sun);color:var(--sunink)}
+.ic:active{background:var(--soft)}.ic:disabled{opacity:.3}
+#pct{flex:1;text-align:center;font:800 20px Nunito,sans-serif}
+#tools{justify-content:center;padding-bottom:0}
+@media(max-width:430px){.top{gap:2px;padding:6px}.top .ic{width:42px}#pct{font-size:17px;white-space:nowrap}}
+.seg{display:flex;background:var(--soft);border-radius:16px;padding:3px}
+.seg button{min-height:44px;padding:0 13px;border-radius:13px;font-weight:800}.seg [aria-pressed=true]{background:var(--sun);color:var(--sunink)}
+#size i{display:block;background:currentColor}
+#pal{display:flex;gap:8px;overflow-x:auto;background:var(--bar);padding:10px 12px max(12px,env(safe-area-inset-bottom));scrollbar-width:none;touch-action:pan-x}
+#pal button{flex:none;width:54px;height:54px;border-radius:50%;padding:4px;background:conic-gradient(var(--ink) var(--p),var(--soft) 0);transition:transform .15s}
+#pal span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;border:3px solid var(--bar);font-size:18px;font-weight:800}
+#pal [aria-pressed=true]{transform:scale(1.16);background:conic-gradient(var(--ink) var(--p),var(--sun) 0)}
+#stage #gl{pointer-events:none}
+#hap{position:absolute;inset:0;outline:none!important}#hsw{position:absolute;left:8px;top:8px;margin:0;opacity:0;pointer-events:none}
+#toast{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:#3a2b42;color:#fff;padding:10px 18px;border-radius:22px;max-width:90%;width:max-content;text-align:center;opacity:0;transition:opacity .2s;pointer-events:none}#toast.on{opacity:1}
+#menu{position:absolute;right:10px;top:8px;background:var(--bar);border-radius:18px;padding:8px;display:grid;gap:2px;width:260px;box-shadow:0 8px 30px #0004;z-index:3}
+#menu button{min-height:48px;text-align:left;padding:0 14px;border-radius:12px}#menu button:active{background:var(--soft)}
+#game:has(#done:not([hidden])) :is(#tools,#pal){display:none}
+#done{background:var(--sun);color:var(--sunink);padding:20px 16px max(20px,env(safe-area-inset-bottom));text-align:center}
+#done h2{font-size:34px;margin-bottom:4px}#done p{margin:0 0 12px}#done div{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}#done .btn{background:#fff;color:#3a2b42}
+@media(orientation:landscape) and (max-height:620px){#game{display:grid;grid-template:auto auto 1fr/1fr 200px}#stage{grid-area:1/1/4/2}#game .top{grid-area:1/2}#tools{grid-area:2/2;flex-wrap:wrap}#done{grid-area:2/2/4/3}#pal{grid-area:3/2;flex-wrap:wrap;align-content:start;overflow:hidden auto;touch-action:pan-y;justify-content:center}.top .ic{width:40px}#pct{font-size:16px}}
+</style>
+<section id="game" hidden>
+<div class="bar top">
+<button class="ic" id="back" aria-label="Zur Galerie"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+<button class="ic" id="undo" aria-label="Rückgängig"><svg viewBox="0 0 24 24"><path d="M8 5L4 9l4 4M4 9h9a6 6 0 010 12H9"/></svg></button>
+<span id="pct">0 %</span>
+<button class="ic" id="orig" aria-label="Originalfoto zeigen" aria-pressed="false" hidden><svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="M4 17l5-4.5 3 2.5 4-4 5 4.5"/></svg></button>
+<button class="ic" id="stein" aria-label="Glitzer" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M7 4h10l4 5-9 11L3 9zM3 9h18M9 9l3 11 3-11M9 9l3-5 3 5"/></svg></button>
+<button class="ic" id="find" aria-label="Nächstes Feld zeigen"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>
+<button class="ic" id="more" aria-label="Menü"><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="4"/></svg></button>
+</div>
+<div id="stage"><label id="hap"><input id="hsw" type="checkbox" switch tabindex="-1" aria-hidden="true"><canvas id="cv"></canvas></label><canvas id="gl" aria-hidden="true"></canvas><div id="toast" role="status"></div>
+<div id="menu" hidden><button id="fit">Ganzes Bild zeigen</button><button id="save" hidden>Bild als PNG sichern</button><button id="reset">Von vorn anfangen</button></div>
+</div>
+<div class="bar" id="tools"><div class="seg"><button id="tBrush" aria-pressed="true">Malen</button><button id="tFill" aria-pressed="false">Füllen</button><button id="tMove" aria-pressed="false">Bewegen</button></div><button class="ic" id="size" aria-label="Stiftbreite"><i></i></button></div>
+<div id="pal"></div>
+<div id="done" hidden><h2>Fertig gemalt!</h2><p>Dein Bild liegt jetzt unter „Fertig“.</p><div><button class="btn" id="orig2" hidden>Originalfoto</button><button class="btn" id="replay">Noch mal ansehen</button><button class="btn" id="save2" hidden>Bild sichern</button><button class="btn" id="home2">Nächstes Bild</button></div></div>
+</section>
+<style>
+#photo{position:fixed;inset:0;background:var(--bg);color:var(--on);overflow:auto;padding:18px 16px 30px}
+#photo>div{max-width:520px;margin:auto;display:grid;gap:14px}
+#photo canvas{display:block;margin:auto;max-width:100%;max-height:48vh;border-radius:14px;background:#fff}
+#photo h2{font-size:30px}#photo .seg{background:var(--card);color:var(--ink)}#photo .seg button{flex:1;padding:0 6px}
+#photo .row{display:grid;grid-template-columns:1fr 2fr;gap:10px}
+</style>
+<section id="photo" hidden><div><h2>Dein Foto als Malbild</h2><canvas id="prev"></canvas>
+<div>Art<div class="seg" id="mSeg"><button data-m="">Felder</button><button data-m="px">Pixel</button><button data-m="foto">Wie Foto</button></div></div>
+<div id="kRow">Farben<div class="seg" id="kSeg"><button data-v="10">10</button><button data-v="16">16</button><button data-v="24">24</button><button data-v="36">36</button></div></div>
+<div id="dRow">Feldgröße<div class="seg" id="dSeg"><button data-v="0">groß</button><button data-v="1">mittel</button><button data-v="2">fein</button></div></div>
+<div class="row"><button class="btn quiet" id="pNo">Abbrechen</button><button class="btn" id="pYes">Ausmalen</button></div></div></section>
+<script src="art.js"></script>
+<script src="art2.js"></script>
+<script src="art3.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),{ART,pen}=MZN,LV=[0,85,170,255];
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+/* ---------- Speicher (IndexedDB, sonst nur im Arbeitsspeicher) ---------- */
+const mem={prog:{},photo:{},bild:{}};
+const dbp=new Promise(r=>{try{const q=indexedDB.open('malen-nach-zahlen',2);q.onupgradeneeded=()=>{for(const n of['prog','photo','bild'])if(!q.result.objectStoreNames.contains(n))q.result.createObjectStore(n,{keyPath:'id'})};q.onsuccess=()=>{q.result.onversionchange=()=>q.result.close();r(q.result)};q.onerror=()=>r(null)}catch{r(null)}});
+async function tx(s,mode,f){const d=await dbp;if(!d)return;return new Promise((ok,no)=>{const t=d.transaction(s,mode),q=f(t.objectStore(s));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>no(t.error)})}
+const put=(s,o)=>{mem[s][o.id]=o;return tx(s,'readwrite',x=>x.put(o)).catch(()=>toast('Speichern hat nicht geklappt. Ist der Speicher voll?'))};
+const del=(s,id)=>{delete mem[s][id];return tx(s,'readwrite',x=>x.delete(id)).catch(()=>{})};
+const loadAll=async()=>{for(const s of['prog','photo','bild'])try{for(const o of await tx(s,'readonly',x=>x.getAll())||[])mem[s][o.id]=o}catch{}};
+
+/* ---------- Nachschub: neue Bilder als reine Zeichendaten (kein Programmcode) ---------- */
+const NACHSCHUB='https://raw.githubusercontent.com/jacquelinewoerner/malbilder/main/bilder.json';
+function spiel(a,ops){for(const o of ops)o[0]==='p'?a.p(o[1],o[2]):o[0]==='l'?a.l(o[1],o[2],o[3]):o[0]==='e'?a.e(...o.slice(1,7)):o[0]==='at'?a.at(o[1],o[2],o[3],[o[4],o[5]],()=>spiel(a,o[6])):o[0]==='clip'&&a.clip(o[1],()=>spiel(a,o[2]))}
+const gut=b=>b&&/^[a-z0-9-]{3,40}$/.test(b.id)&&typeof b.name==='string'&&[1,2,3].includes(b.lv)&&Array.isArray(b.pal)&&b.pal.length>1&&b.pal.length<=60&&b.pal.every(c=>/^#[0-9a-f]{6}$/i.test(c))&&Array.isArray(b.ops)&&[b.w??900,b.h??1200].every(n=>n>=600&&n<=1600);
+function dazu(b){if(!gut(b)||ART.some(a=>a.id===b.id))return false;ART.push({id:b.id,name:b.name.slice(0,40),lv:b.lv,cat:b.cat,w:b.w,h:b.h,pal:b.pal,seit:b.seit,draw:a=>spiel(a,b.ops)});return true}
+async function nachschub(){for(const b of Object.values(mem.bild))dazu(b);if(!NACHSCHUB)return;
+  try{const q=await fetch(NACHSCHUB+'?t='+Math.floor(Date.now()/36e5),{cache:'no-store'});if(!q.ok)return;const l=await q.json();let n=0;for(const b of l.bilder||[])if(dazu(b)){n++;await put('bild',{...b})}
+    if(n&&!G&&!opening&&!$('home').hidden){cards();const t=$('neu');t.textContent=n===1?'1 neues Bild ist da!':n+' neue Bilder sind da!';t.hidden=false}}catch{}}
+
+/* ---------- Bild in Felder zerlegen ---------- */
+function comps(ix,W,H){ // zusammenhaengende Felder; px enthaelt die Pixel feldweise
+  const N=W*H,reg=new Int32Array(N).fill(-1),px=new Int32Array(N),st=[];let q=0,n=0;
+  for(let s=0;s<N;s++)if(reg[s]<0){const c=ix[s];st.push(q);reg[s]=n;px[q++]=s;let h=st[n];
+    while(h<q){const p=px[h++],x=p%W;let t;
+      if(x&&reg[t=p-1]<0&&ix[t]===c){reg[t]=n;px[q++]=t}if(x<W-1&&reg[t=p+1]<0&&ix[t]===c){reg[t]=n;px[q++]=t}
+      if(p>=W&&reg[t=p-W]<0&&ix[t]===c){reg[t]=n;px[q++]=t}if(p<N-W&&reg[t=p+W]<0&&ix[t]===c){reg[t]=n;px[q++]=t}}
+    n++}
+  st.push(N);return{reg,px,st,n}}
+function clean(ix,W,H,min){ // zu kleine Felder dem Nachbarn zuschlagen
+  const N=W*H;let k;for(let r=0;r<6;r++){k=comps(ix,W,H);let ch=0;
+    for(let i=0;i<k.n;i++){const a=k.st[i],b=k.st[i+1];if(b-a>=min)continue;const v={},c=ix[k.px[a]];
+      for(let j=a;j<b;j++){const p=k.px[j],x=p%W;for(const t of[x?p-1:-1,x<W-1?p+1:-1,p-W,p+W])if(t>=0&&t<N&&ix[t]!==c&&k.reg[t]!==i)v[ix[t]]=(v[ix[t]]||0)+1}
+      let m=0,to=-1;for(const c2 in v)if(v[c2]>m){m=v[c2];to=+c2}
+      if(to>=0){for(let j=a;j<b;j++)ix[k.px[j]]=to;ch++}}
+    if(!ch)break;k=null}
+  return k||comps(ix,W,H)}
+function artIndex(a,area=1.92e6){
+  const w0=a.w||900,h0=a.h||1200,s=Math.sqrt(area/(w0*h0)),W=Math.round(w0*s),H=Math.round(h0*s);
+  const c=new OffscreenCanvas(W,H),g=c.getContext('2d',{willReadFrequently:true});g.scale(W/w0,H/h0);
+  a.draw(pen(g,i=>`rgb(${LV[i&3]},${LV[i>>2&3]},${LV[i>>4&3]})`));
+  const d=g.getImageData(0,0,W,H).data,N=W*H,ix=new Uint8Array(N),near=v=>{const l=Math.round(v/85);return Math.abs(v-l*85)<14?l:-1};let un=[];
+  for(let p=0;p<N;p++){const r=near(d[p*4]),e=near(d[p*4+1]),b=near(d[p*4+2]),i=r<0||e<0||b<0?255:r|e<<2|b<<4;if(i<a.pal.length)ix[p]=i;else{ix[p]=255;un.push(p)}}
+  for(let r=0;r<30&&un.length;r++){const nx=[],set=[];for(const p of un){const x=p%W;let v=255;for(const t of[x?p-1:-1,x<W-1?p+1:-1,p-W,p+W])if(t>=0&&t<N&&ix[t]!==255){v=ix[t];if((p+r)&1)break}v===255?nx.push(p):set.push(p,v)}for(let i=0;i<set.length;i+=2)ix[set[i]]=set[i+1];un=nx}
+  return{W,H,ix,pal:a.pal,min:170}}
+function feldBild(o){ // Felderfassung; aeltere Fotos ohne eigene werden aus den Kaestchen abgeleitet
+  if(o.feld)return o.feld;if(!o.foto)return o;if(!o.feld){const ix=o.ix.slice();clean(ix,o.w,o.h,9);o.feld={w:o.w,h:o.h,ix,pal:o.pal}}return o.feld}
+function photoIndex(o){ // gespeichertes kleines Raster weich hochrechnen
+  const{w,h}=o,s=Math.sqrt(1.92e6/(w*h)),W=Math.round(w*s),H=Math.round(h*s),ix=new Uint8Array(W*H),S=o.ix;
+  for(let y=0;y<H;y++){const v=Math.min(h-1.001,Math.max(0,(y+.5)/s-.5)),y0=v|0,fy=v-y0,A=y0*w,B=A+w;
+    for(let x=0;x<W;x++){const u=Math.min(w-1.001,Math.max(0,(x+.5)/s-.5)),x0=u|0,fx=u-x0,a=S[A+x0],b=S[A+x0+1],c=S[B+x0],d=S[B+x0+1];let r=a;
+      if(a!==b||a!==c||a!==d){const wa=(1-fx)*(1-fy),wb=fx*(1-fy),wc=(1-fx)*fy,wd=fx*fy;
+        const ta=wa+(b===a?wb:0)+(c===a?wc:0)+(d===a?wd:0),tb=wb+(a===b?wa:0)+(c===b?wc:0)+(d===b?wd:0),tc=wc+(a===c?wa:0)+(b===c?wb:0)+(d===c?wd:0),td=wd+(a===d?wa:0)+(b===d?wb:0)+(c===d?wc:0);
+        const m=Math.max(ta,tb,tc,td);r=m===ta?a:m===tb?b:m===tc?c:d}
+      ix[y*W+x]=r}}
+  return{W,H,ix,pal:o.pal,min:150}}
+
+/* ---------- Pixelbild: jedes Kaestchen ist ein eigenes Feld ---------- */
+const PX='~px',base=id=>id.replace(PX,''),stamm=id=>id.split('~')[0],GRID={1:40,2:80,3:100};
+function raster(S,w,h,pal,L=80){ // haeufigste Farbe je Kaestchen
+  const k=L/Math.max(w,h),cw=Math.round(w*k),ch=Math.round(h*k),m=pal.length,v=new Uint16Array(cw*ch*m),ix=new Uint8Array(cw*ch);
+  for(let y=0;y<h;y++){const a=(y*ch/h|0)*cw;for(let x=0;x<w;x++)v[(a+(x*cw/w|0))*m+S[y*w+x]]++}
+  for(let c=0;c<ix.length;c++){let b=0;for(let i=0;i<m;i++)if(v[c*m+i]>b){b=v[c*m+i];ix[c]=i}}
+  return{w:cw,h:ch,ix,pal,cs:Math.round(1600/L)}}
+function cellsOf(id){const a=ART.find(x=>x.id===id);if(a){const q=artIndex(a,307200);return raster(q.ix,q.W,q.H,q.pal,GRID[a.lv])}const o=fassung(id);if(o.foto)return{w:o.w,h:o.h,ix:o.ix,pal:o.pal,cs:Math.round(1600/Math.max(o.w,o.h))};return raster(o.ix,o.w,o.h,o.pal,o.L)}
+function cellMap(c){const CS=c.cs,W=c.w*CS,H=c.h*CS,N=W*H,n=c.w*c.h,ix=new Uint8Array(N),reg=new Int32Array(N),px=new Int32Array(N),st=[];let q=0;
+  for(let i=0;i<n;i++){st.push(q);const X=i%c.w*CS,Y=(i/c.w|0)*CS;for(let y=Y;y<Y+CS;y++)for(let x=X;x<X+CS;x++){const p=y*W+x;ix[p]=c.ix[i];reg[p]=i;px[q++]=p}}
+  st.push(N);return{W,H,ix,pal:c.pal,k:{reg,px,st,n}}}
+
+/* ---------- Spielzustand ---------- */
+const GR=new Float32Array(262144);{let s=7;const rnd=()=>(s=s*16807%2147483647)/2147483647;const t=GR.map(()=>rnd());for(let y=0;y<512;y++)for(let x=0;x<512;x++){let v=0;for(let k=-2;k<3;k++)v+=t[((y+k)&511)<<9|((x-k)&511)];GR[y<<9|x]=(v/5-.5)*.16+(t[y<<9|x]-.5)*.05}}
+/* ---------- Glitzer: in Pixelbildern ein geschliffener Stein je Kaestchen, in Feldern feiner Glitzerstaub ----------
+   Helligkeitstabellen: ueber 0 heller, unter 0 dunkler. Den Glitzerstaub braucht nur, wer kein WebGL hat; sonst uebernimmt "Licht". */
+let steine=false;try{steine=localStorage.getItem('mzn-steine')==='an'}catch{}
+const ZF=new Uint16Array(4096);{let s=41;for(let i=0;i<4096;i++)ZF[i]=(s=s*16807%2147483647)&1023}
+const SL={};
+function schliff(Z){if(SL[Z])return SL[Z];const T=new Float32Array(Z*Z*8);
+  for(let n=0;n<8;n++){const hell=n>5?.22:n>3?.08:0,dreh=(n%4)*.35;
+    for(let y=0;y<Z;y++)for(let x=0;x<Z;x++){const u=(x+.5)/Z*2-1,v=(y+.5)/Z*2-1;let h;
+      {const a=Math.abs(u),b=Math.abs(v),m=Math.max(a,b),e=Z<16?.95:.93;
+        if(m>e)h=-.34;
+        else if(m>.5){h=Math.abs(a-b)<.16?(u*v>0?(u<0?.42:-.3):.04):b>a?(v<0?.4:-.26):(u<0?.24:-.14)}
+        else h=(u+v<-.12?.34:u-v>.42?-.04:.1)+hell*1.5;
+        if(Math.hypot(u+.24,v+.26)<(Z<16?.2:.15))h=.92}
+      T[n*Z*Z+y*Z+x]=h}}
+  return SL[Z]=T}
+// Glitzerstaub: winzige, unregelmaessige Koernchen, jedes spiegelt das Licht etwas anders; wenige blitzen hell auf
+let staub=null;const STAUB=[230,.09];
+function staubTafel(){const T=staub=new Float32Array(262144),K=STAUB[0],z=512/K;let s=97;const rnd=()=>(s=s*16807%2147483647)/2147483647,X=[],Y=[],V=[];
+  for(let i=0;i<K*K;i++){X.push((i%K+.1+rnd()*.8)*z);Y.push(((i/K|0)+.1+rnd()*.8)*z);const q=rnd();V.push(q<STAUB[1]?.6+rnd()*.35:q<.3?.16+rnd()*.24:q<.7?-.02+rnd()*.1:-.2+rnd()*.16)}
+  for(let y=0;y<512;y++)for(let x=0;x<512;x++){const a=x/z|0,b=y/z|0;let m=1e9,v=0;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++){const c=(a+i+K)%K,d=(b+j+K)%K,n=d*K+c;let u=Math.abs(X[n]-x),w=Math.abs(Y[n]-y);if(u>256)u=512-u;if(w>256)w=512-w;const e=u*u+w*w;if(e<m){m=e;v=V[n]}}T[y<<9|x]=v}
+  return T}
+let G=null,view={s:1,x:0,y:0},tool='brush',size=1,pxSize=0,mode='',replaying=false,opening=false;
+const SZ=[7,14,26],cv=$('cv'),ctx=cv.getContext('2d');
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),lum=c=>c[0]*.299+c[1]*.587+c[2]*.114;
+function build(id){
+  const cells=id.endsWith(PX)?cellsOf(base(id)):null,art=ART.find(a=>a.id===id),src=cells?cellMap(cells):art?artIndex(art):photoIndex(feldBild(fassung(id))),{W,H,ix,pal}=src,N=W*H,k=src.k||clean(ix,W,H,src.min),n=k.n;
+  const col=new Uint8Array(n),box=new Int32Array(n*4),line=new Uint8Array(N);
+  for(let i=0;i<n;i++){col[i]=ix[k.px[k.st[i]]];let a=W,b=H,c=0,d=0;for(let j=k.st[i];j<k.st[i+1];j++){const p=k.px[j],y=p/W|0,x=p-y*W;if(x<a)a=x;if(x>c)c=x;if(y<b)b=y;if(y>d)d=y}box.set([a,b,c,d],i*4)}
+  for(let y=0;y<H-1;y++)for(let x=0;x<W-1;x++){const p=y*W+x,r=k.reg[p];if(k.reg[p+1]!==r){line[p]=cells?90:200;if(!cells||cells.cs>15)line[p+1]=line[p]}if(k.reg[p+W]!==r){line[p]=cells?90:200;if(!cells||cells.cs>15)line[p+W]=line[p]}}
+  for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const p=y*W+x;if(!line[p]&&(line[p-1]===200||line[p+1]===200||line[p-W]===200||line[p+W]===200))line[p]=70}
+  // Platz fuer die Zahl: Punkt mit groesstem Abstand zum Rand
+  const nx=new Float32Array(n),ny=new Float32Array(n),nr=new Float32Array(n);
+  if(cells)for(let i=0,CS=cells.cs;i<n;i++){nx[i]=(i%cells.w+.5)*CS;ny[i]=((i/cells.w|0)+.5)*CS;nr[i]=CS/2}else{
+  const D=new Uint16Array(N);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const p=y*W+x;D[p]=line[p]===200||!x||!y||x===W-1||y===H-1?0:Math.min(D[p-1]+3,D[p-W]+3,D[p-W-1]+4,D[p-W+1]+4)}
+  for(let y=H-2;y>0;y--)for(let x=W-2;x>0;x--){const p=y*W+x;if(D[p])D[p]=Math.min(D[p],D[p+1]+3,D[p+W]+3,D[p+W+1]+4,D[p+W-1]+4)}
+  for(let i=0;i<n;i++){let m=-1,q=0;for(let j=k.st[i];j<k.st[i+1];j++)if(D[k.px[j]]>m){m=D[k.px[j]];q=k.px[j]}nx[i]=q%W+.5;ny[i]=(q/W|0)+.5;nr[i]=Math.max(3,m/3)}}
+  const cnv=document.createElement('canvas');cnv.width=W;cnv.height=H;const g=cnv.getContext('2d',{willReadFrequently:true}),img=g.createImageData(W,H);
+  const o={id,cells,W,H,ix,pal,rgb:pal.map(rgb),...k,col,box,line,nx,ny,nr,cnv,g,img,u:new Uint32Array(img.data.buffer),on:new Uint8Array(N),cnt:new Int32Array(n),done:new Uint8Array(n),order:[],undo:[],bad:{},sel:0,tot:pal.map(()=>0),got:pal.map(()=>0)};
+  for(let i=0;i<n;i++)o.tot[col[i]]+=k.st[i+1]-k.st[i];
+  const s=mem.prog[id];if(s&&s.n===N){for(let p=0;p<N;p++)if(s.bits[p>>3]>>(p&7)&1){o.on[p]=1;o.cnt[k.reg[p]]++;o.got[ix[p]]++}
+    for(let i=0;i<n;i++)if(o.cnt[i]===k.st[i+1]-k.st[i])o.done[i]=1;o.order=(s.order||[]).filter(i=>i<n&&o.done[i]);const has=new Set(o.order);for(let i=0;i<n;i++)if(o.done[i]&&!has.has(i))o.order.push(i);o.sel=s.sel||0}
+  return o}
+function shade(p){const o=G,c=o.ix[p],r=o.reg[p];let R,Gr,B,x=p%o.W,y=p/o.W|0;
+  if(o.on[p]){const q=o.rgb[c];if(steine&&(o.cells||!Licht.da)){let h;if(o.cells){const Z=o.cells.cs,yy=y/Z|0,cx=x/Z|0,z=ZF[cx*73+yy*151&4095];h=Math.min(.97,schliff(Z)[(z&7)*Z*Z+(y-yy*Z)*Z+x-cx*Z]*(.82+(z>>3&31)/90))}else {h=(staub||staubTafel())[(y&511)<<9|(x&511)];if(h<0)h*=1.2-lum(q)/255*.95} // helle Flaechen nicht grau sprenkeln
+      if(h>0){R=q[0]+(255-q[0])*h;Gr=q[1]+(255-q[1])*h;B=q[2]+(255-q[2])*h}else{R=q[0]*(1+h);Gr=q[1]*(1+h);B=q[2]*(1+h)}}
+    else{const f=1+GR[(y&511)<<9|(x&511)];R=Math.min(255,q[0]*f);Gr=Math.min(255,q[1]*f);B=Math.min(255,q[2]*f)};}
+  else if(o.bad[r]){R=138;Gr=133;B=136}
+  else if(c===o.sel){const v=o.cells?1:((x>>4)+(y>>4))&1;R=v?186:214;Gr=v?194:220;B=v?214:233}else R=Gr=B=255;
+  const l=o.done[r]?0:o.line[p]/255;if(l){R+=(70-R)*l;Gr+=(74-Gr)*l;B+=(98-B)*l}
+  o.u[p]=0xff000000|B<<16|Gr<<8|R}
+function flush(a,b,c,d){G.g.putImageData(G.img,0,0,a,b,c-a+1,d-b+1);Licht.neu(a,b,c,d);need()}
+function shadeReg(r){for(let j=G.st[r];j<G.st[r+1];j++)shade(G.px[j])}
+const flushReg=r=>flush(...G.box.subarray(r*4,r*4+4));
+function shadeCol(c){let a=G.W,b=G.H,x=0,y=0;for(let r=0;r<G.n;r++)if(G.col[r]===c&&!G.done[r]){shadeReg(r);const q=r*4;a=Math.min(a,G.box[q]);b=Math.min(b,G.box[q+1]);x=Math.max(x,G.box[q+2]);y=Math.max(y,G.box[q+3])}if(x>=a)flush(a,b,x,y)}
+const FASSUNG=1; // zaehlt werkzeug/spiel.py hoch
+const nativ=n=>self.webkit?.messageHandlers?.[n]; // nur in der iPhone-App vorhanden
+/* ---------- Licht: Glitzer, der auf Bewegung reagiert ----------
+   Jedes Koernchen ist ein winziger Spiegel mit eigener Neigung. Es blitzt nur auf, wenn das Licht genau passt.
+   Das Licht wandert langsam und folgt in der iPhone-App der Neigung des Geraets. */
+const Licht=(()=>{const c=$('gl');let gl=null,u={},fuer=null,tx=null,ty=null,offen=null,lauf=0,letzt=0,an=false;const L=[0,0],Z=[0,0];
+  const V=`#version 300 es
+in vec2 a;void main(){gl_Position=vec4(a,0.,1.);}`,F=`#version 300 es
+precision highp float;precision highp sampler2D;uniform sampler2D bild,maske;uniform vec2 gr,ort,bg,li;uniform float s,t,h,da,stein,dpr;out vec4 o;
+vec4 H(vec2 p){vec4 q=fract(vec4(p.xyxy)*vec4(.1031,.1030,.0973,.1099));q+=dot(q,q.wzxy+33.33);return fract((q.xxyz+q.yzzw)*q.zywx);}
+// Licht auf einem Spiegelchen: jedes hat eine eigene Richtung und Phase, eng = wie kurz es aufblitzt
+float blitz(vec4 z,float eng){float w=z.x*6.2832;float p=dot(vec2(cos(w),sin(w)),li)*(2.+3.*z.y)+t*(.35+.5*z.z)+z.w*6.2832;return pow(clamp(.5+.5*cos(p),1e-4,1.),eng);}
+void main(){vec2 f=vec2(gl_FragCoord.x,h-gl_FragCoord.y),p=(f/dpr-ort)/s;if(p.x<0.||p.y<0.||p.x>=gr.x||p.y>=gr.y){o=vec4(0.);return;}
+  vec2 uv=p/gr;float m=smoothstep(.55,.95,textureLod(maske,uv,0.).r)*da;if(m<=0.){o=vec4(0.);return;}
+  vec3 q=textureLod(bild,uv,0.).rgb;float hell=dot(q,vec3(.3,.59,.11));
+  if(stein>0.){vec2 z=floor(p/stein),e=fract(p/stein)-.5;vec4 r=H(z+7.);float b=blitz(r,11.);float k=b*(.44+.28*r.y)*smoothstep(.5,.42,max(abs(e.x),abs(e.y)));
+    float g=1.6*blitz(H(z+91.),20.)*exp(-dot(e+vec2(.2,.22),e+vec2(.2,.22))*60.);float a=clamp(k+g,0.,1.)*m;o=vec4(vec3(a),a);return;}
+  // Lichtband, das ueber das Bild wandert
+  float d=dot(uv-.5,vec2(.8,.6)),band=.5+.5*cos(d*7.-li.x*1.6-li.y*1.2-t*.25);band=.7+.3*band*band;
+  float e2=exp2(floor(log2(s*dpr)+.5)),kz=dpr*1.05/e2; // Korngroesse bleibt am Bildschirm gleich fein
+  vec3 li3=vec3(0.);float a=0.;
+  mat2 M=mat2(.86,.51,-.51,.86);
+  for(int i=0;i<2;i++){vec2 g=(i==0?p:M*p+13.7)/(kz*(i==0?1.:1.6)),z=floor(g);vec4 r=H(z+float(i)*57.);vec2 e=fract(g)-.5-(r.zw-.5)*.35;
+    float form=smoothstep(.52,.3,length(e)),b=blitz(r,i==0?6.5:13.)*form*band*(i==0?.78:1.3);
+    vec3 fa=mix(mix(q,vec3(1.),.72),.5+.5*cos(6.2832*(r.y+vec3(0.,.33,.67))),i==0?.1:.22);li3+=fa*b;a+=b;}
+  // seltene, helle Lichtpunkte mit weichem Schein
+  vec2 g=(M*p.yx+3.1)/(kz*6.2),z=floor(g);for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec2 n=z+vec2(x,y);vec4 r=H(n+211.);vec2 e=(g-n-.2-r.zw*.6)*6.2;float b=blitz(r.wzyx,30.)*band,R=dot(e,e);float k=b*(exp(-R*.95)*1.7+exp(-R*.2)*.38);li3+=vec3(1.,.985,.95)*k;a+=k;}
+  float grund=.10+.10*hell; // etwas abdunkeln, damit das Licht sichtbar wird
+  vec3 tief=q*q*(1.6-.6*hell);a=clamp(a,0.,1.);li3=min(li3,vec3(1.));
+  float A=a+(1.-a)*grund*1.6;vec3 C=li3+tief*grund*1.6*(1.-a);o=vec4(clamp(C,0.,A),A)*m;if(!(o.a>=0.&&o.a<=1.))o=vec4(0.);}`;
+  function start(){gl=c.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:false,depth:false,preserveDrawingBuffer:true});if(!gl)return false;const P=gl.createProgram();for(const[t,x]of[[gl.VERTEX_SHADER,V],[gl.FRAGMENT_SHADER,F]]){const S=gl.createShader(t);gl.shaderSource(S,x);gl.compileShader(S);if(!gl.getShaderParameter(S,gl.COMPILE_STATUS)&&!gl.isContextLost()){console.warn(gl.getShaderInfoLog(S));return false}gl.attachShader(P,S)}
+    gl.linkProgram(P);if(!gl.getProgramParameter(P,gl.LINK_STATUS))return false;gl.useProgram(P);for(const n of['bild','maske','gr','ort','li','s','t','h','da','stein','dpr'])u[n]=gl.getUniformLocation(P,n);
+    gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const a=gl.getAttribLocation(P,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);gl.uniform1i(u.bild,0);gl.uniform1i(u.maske,1);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);fuer=null;return true}
+  let da=false;try{da=start()}catch(e){console.warn(e)}
+  c.addEventListener('webglcontextlost',e=>{e.preventDefault();fuer=null;c.style.visibility='hidden'});c.addEventListener('webglcontextrestored',()=>{try{start()}catch{}});
+  function laden(){const o=G;if(fuer!==o){for(const x of[tx,ty])if(x)gl.deleteTexture(x);const T=i=>{const x=gl.createTexture();gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,x);for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);return x};
+      tx=T(0);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,o.W,o.H,0,gl.RGBA,gl.UNSIGNED_BYTE,null);ty=T(1);gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,o.W,o.H,0,gl.RED,gl.UNSIGNED_BYTE,null);fuer=o;offen=[0,0,o.W-1,o.H-1]}
+    // nur den geaenderten Ausschnitt uebertragen; Maske 0 oder 255
+    if(offen){const[a,b,x,y]=offen,w=x-a+1,h=y-b+1,Q=new Uint32Array(w*h),M=new Uint8Array(w*h);offen=null;for(let j=0;j<h;j++){const z=(b+j)*o.W+a;Q.set(o.u.subarray(z,z+w),j*w);for(let i=0;i<w;i++)if(o.on[z+i])M[j*w+i]=255}
+      gl.activeTexture(gl.TEXTURE0);gl.texSubImage2D(gl.TEXTURE_2D,0,a,b,w,h,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(Q.buffer));gl.activeTexture(gl.TEXTURE1);gl.texSubImage2D(gl.TEXTURE_2D,0,a,b,w,h,gl.RED,gl.UNSIGNED_BYTE,M)}}
+  function zeichne(){if(!da||!gl||gl.isContextLost())return;if(!steine||!G||!vw){if(an){an=false;gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);nativ('neigung')?.postMessage(false)}return}
+    if(!an){an=true;nativ('neigung')?.postMessage(true)}
+    if(c.width!==cv.width||c.height!==cv.height){c.width=cv.width;c.height=cv.height}gl.viewport(0,0,c.width,c.height);laden();for(const i of[0,1])L[i]+=(Z[i]-L[i])*.25;
+    gl.uniform2f(u.gr,G.W,G.H);gl.uniform2f(u.ort,view.x,view.y);gl.uniform2f(u.li,L[0]*5+view.x*.004,L[1]*5+view.y*.004);gl.uniform1f(u.s,view.s);gl.uniform1f(u.t,calm?0:performance.now()/1000%3600);gl.uniform1f(u.h,c.height);gl.uniform1f(u.da,1-(G.oa||0));gl.uniform1f(u.stein,G.cells?G.cells.cs:0);gl.uniform1f(u.dpr,dpr);
+    gl.drawArrays(gl.TRIANGLES,0,3);if(c.style.visibility)c.style.visibility=''}
+  // etwa 30 Bilder je Sekunde, nur solange der Glitzer an ist und ein Bild offen liegt
+  function runde(t){if(!steine||!G||document.hidden){lauf=0;zeichne();return}lauf=requestAnimationFrame(runde);if(t-letzt>30){letzt=t;zeichne()}}
+  return{get da(){return da},neu(a,b,x,y){offen=offen?[Math.min(a,offen[0]),Math.min(b,offen[1]),Math.max(x,offen[2]),Math.max(y,offen[3])]:[a,b,x,y]},zeichne(){zeichne();if(da&&steine&&G&&!lauf)lauf=requestAnimationFrame(runde)},neigung(x,y){Z[0]=x;Z[1]=y}}})();
+self.neigung=(x,y)=>Licht.neigung(+x||0,+y||0); // wird von der iPhone-App aufgerufen
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)need()});
+/* ---------- Zeichnen ---------- */
+let raf=0,pulse=null,vw=0,vh=0,dpr=1;const need=()=>raf||=requestAnimationFrame(render);
+function render(t){raf=0;if(!G)return Licht.zeichne();Licht.zeichne();ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,vw,vh);const{s,x,y}=view;
+  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(G.cnv,x,y,G.W*s,G.H*s);
+  if(G.oa>0&&G.orig){ctx.globalAlpha=G.oa;ctx.drawImage(G.orig,x,y,G.W*s,G.H*s);ctx.globalAlpha=1}
+  if(!replaying&&!G.oz){ctx.textAlign='center';ctx.textBaseline='middle';
+    for(let i=0;i<G.n;i++){if(G.done[i])continue;const f=Math.min(26,G.nr[i]*s*1.15);if(f<6.5)continue;const X=x+G.nx[i]*s,Y=y+G.ny[i]*s;if(X<-20||Y<-20||X>vw+20||Y>vh+20)continue;
+      const on=G.col[i]===G.sel;ctx.font=(on?'800 ':'600 ')+f.toFixed(1)+'px Nunito,system-ui,sans-serif';ctx.fillStyle=G.bad[i]?'#fff':on?'#10142e':'#5b6078';ctx.fillText(G.col[i]+1,X,Y+f*.05)}}
+  if(pulse){const k=(performance.now()-pulse.t)/1400;if(k>1)pulse=null;else{ctx.strokeStyle='#ffb300';ctx.lineWidth=5;ctx.globalAlpha=1-k;ctx.beginPath();ctx.arc(x+pulse.x*s,y+pulse.y*s,16+70*(1-Math.abs(1-k*3%1.0001)),0,7);ctx.stroke();ctx.globalAlpha=1;need()}}}
+function measure(){const r=$('stage').getBoundingClientRect();if(!r.width)return;const first=!vw||!G||G.fit;vw=r.width;vh=r.height;dpr=Math.min(3,devicePixelRatio||1);cv.width=Math.round(vw*dpr);cv.height=Math.round(vh*dpr);if(first)fit();else clamp();need()}
+const fitS=()=>Math.min((vw-16)/G.W,(vh-16)/G.H);
+function fit(){if(!G)return;const s=fitS();view={s,x:(vw-G.W*s)/2,y:(vh-G.H*s)/2};G.fit=true;need()}
+function clamp(){const f=fitS();view.s=Math.max(f*.8,Math.min(9,view.s));const w=G.W*view.s,h=G.H*view.s,m=70;view.x=w<vw?(vw-w)/2:Math.min(m,Math.max(vw-w-m,view.x));view.y=h<vh?(vh-h)/2:Math.min(m,Math.max(vh-h-m,view.y));need()}
+function glide(to){const a={...view},t0=performance.now(),d=calm?1:350;const st=()=>{if(!G)return;const k=Math.min(1,(performance.now()-t0)/d),e=1-(1-k)**3;for(const q in a)view[q]=a[q]+(to[q]-a[q])*e;clamp();if(k<1)requestAnimationFrame(st)};st()}
+new ResizeObserver(measure).observe($('stage'));
+/* ---------- Vibration ----------
+   iOS kennt navigator.vibrate nicht. Dort tickt das Geraet nur, wenn ein echter Tipp ueber ein Label
+   einen Schalter umlegt. Deshalb liegt die Malflaeche in einem Label, und der Klick wird nur
+   durchgelassen, wenn gerade eine Vibration faellig ist. */
+let owed=false;function buzz(ms){if(nativ('vibration'))nativ('vibration').postMessage(ms);else if(navigator.vibrate)navigator.vibrate(ms);else owed=true}
+$('hap').addEventListener('click',e=>{if(e.target===$('hsw')){e.stopPropagation();return}if(!owed)e.preventDefault();owed=false});
+$('hsw').addEventListener('change',()=>$('hsw').blur());
+/* ---------- Falsches Feld kurz dunkelgrau ---------- */
+function unmark(o,r){if(!o.bad[r])return;clearTimeout(o.bad[r]);delete o.bad[r];if(G===o&&!replaying){shadeReg(r);flushReg(r)}}
+function mark(r){const o=G,had=o.bad[r];clearTimeout(had);o.bad[r]=setTimeout(()=>unmark(o,r),1100);if(!had){shadeReg(r);flushReg(r)}}
+/* ---------- Malen ---------- */
+let stroke=null;
+function begin(){stroke={px:[],regs:[],hit:false}}
+function finishReg(r){const o=G;for(let j=o.st[r];j<o.st[r+1];j++){const p=o.px[j];if(!o.on[p]){o.on[p]=1;stroke.px.push(p);o.got[o.col[r]]++}}o.cnt[r]=o.st[r+1]-o.st[r];o.done[r]=1;o.order.push(r);stroke.regs.push(r);shadeReg(r);flushReg(r);}
+function stampPx(x0,y0,x1,y1){const o=G,c=o.cells,CS=c.cs,n=Math.max(1,Math.ceil(Math.hypot(x1-x0,y1-y0)/CS*3));for(let i=0;i<=n;i++){const X=Math.floor((x0+(x1-x0)*i/n)/CS),Y=Math.floor((y0+(y1-y0)*i/n)/CS);
+  for(let y=Y-pxSize;y<=Y+pxSize;y++)for(let x=X-pxSize;x<=X+pxSize;x++){if(x<0||y<0||x>=c.w||y>=c.h)continue;const r=y*c.w+x;if(o.done[r])continue;if(o.col[r]===o.sel)finishReg(r);else if(act?.far>7&&x===X&&y===Y&&!o.bad[r]){mark(r);buzz(25)}}}}
+function flood(r){const o=G,c=o.cells,f=o.col[r];if(!c){if(!o.done[r])finishReg(r);return}const q=[r],da=new Set(q);while(q.length){const i=q.pop(),x=i%c.w;if(!o.done[i])finishReg(i);for(const t of[x?i-1:-1,x<c.w-1?i+1:-1,i-c.w,i+c.w])if(t>=0&&t<o.n&&!da.has(t)&&o.col[t]===f){da.add(t);q.push(t)}}}
+function stamp(x0,y0,x1,y1,R){if(G.cells)return stampPx(x0,y0,x1,y1);const o=G,a=Math.max(0,Math.floor(Math.min(x0,x1)-R)),b=Math.max(0,Math.floor(Math.min(y0,y1)-R)),c=Math.min(o.W-1,Math.ceil(Math.max(x0,x1)+R)),d=Math.min(o.H-1,Math.ceil(Math.max(y0,y1)+R));if(c<a||d<b)return;
+  const dx=x1-x0,dy=y1-y0,L=dx*dx+dy*dy||1,R2=R*R,t=new Set();
+  for(let y=b;y<=d;y++)for(let x=a;x<=c;x++){const p=y*o.W+x;if(o.ix[p]!==o.sel||o.on[p])continue;let k=((x-x0)*dx+(y-y0)*dy)/L;k=k<0?0:k>1?1:k;const u=x-x0-k*dx,v=y-y0-k*dy;if(u*u+v*v>R2)continue;
+    o.on[p]=1;o.cnt[o.reg[p]]++;o.got[o.sel]++;stroke.px.push(p);t.add(o.reg[p]);shade(p)}
+  if(t.size){flush(a,b,c,d);for(const r of t)if(!o.done[r]&&o.cnt[r]>=(o.st[r+1]-o.st[r])*.9)finishReg(r)}}
+function end(){const s=stroke;stroke=null;if(!s||!s.px.length)return false;s.px=Int32Array.from(s.px);G.undo.push(s);if(G.undo.length>25)G.undo.shift();after();return true}
+function revert(s){const o=G,t=new Set(s.regs);for(const r of s.regs)o.done[r]=0;for(const p of s.px){o.on[p]=0;o.cnt[o.reg[p]]--;o.got[o.ix[p]]--;t.add(o.reg[p])}const gone=new Set(s.regs);o.order=o.order.filter(r=>!gone.has(r));for(const r of t){shadeReg(r);flushReg(r)}}
+function after(){const o=G,s=o.sel;prog();saveSoon();
+  if(o.got[s]>=o.tot[s]){buzz(120);const n=o.pal.map((_,i)=>i).filter(i=>o.tot[i]&&o.got[i]<o.tot[i]);if(!n.length)return finale();toast(`Farbe ${s+1} ist fertig!`);select(n.find(i=>i>s)??n[0])}}
+function at(e){const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]}
+const toPic=([x,y])=>[(x-view.x)/view.s,(y-view.y)/view.s];
+const regAt=q=>{const x=Math.floor(q[0]),y=Math.floor(q[1]);return x<0||y<0||x>=G.W||y>=G.H?-1:G.reg[y*G.W+x]};
+const P=new Map();let act=null,lastTap=null,halten=0;
+// Lange auf ein anderes Feld druecken waehlt dessen Farbe
+function gehalten(){halten=0;const a=act;if(!G||!a?.tap||a.far>=10||P.size!==1||a.k==='pinch')return;const r=regAt(toPic(a.q0));if(r<0||G.done[r]||G.col[r]===G.sel)return;
+  cancel();act={k:'wait'};lastTap=null;unmark(G,r);select(G.col[r]);buzz(30);toast(`Farbe ${G.col[r]+1} ausgewählt`)}
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+cv.addEventListener('pointerdown',e=>{owed=false;if(e.pointerType==='mouse')e.preventDefault();$('menu').hidden=true;if(!G||replaying||opening)return;
+  try{cv.setPointerCapture(e.pointerId)}catch{}
+  const q=at(e);
+  P.set(e.pointerId,q);
+  clearTimeout(halten);if(P.size===1)halten=setTimeout(gehalten,430);
+  if(P.size===2){if(act?.k==='paint')cancel();act={k:'pinch'};return}
+  if(P.size>2)return;
+  const full=$('done').hidden&&!G.oz;
+  act={k:full&&tool==='brush'?'paint':'pan',id:e.pointerId,q0:q,last:q,t:performance.now(),far:0,tap:full};
+  if(act.k==='paint'){begin();const c=toPic(q);stamp(c[0],c[1],c[0],c[1],SZ[size]/view.s);
+    // Vergroessert und neben den passenden Feldern angesetzt: Bild verschieben statt malen
+    if(!stroke.px.length&&view.s>fitS()*1.15){stroke=null;act.k='pan'}}});
+function cancel(){if(stroke){stroke.px.length&&revert(stroke);stroke=null;prog()}}
+cv.addEventListener('pointermove',e=>{if(!P.has(e.pointerId)||!act)return;const old=P.get(e.pointerId),q=at(e);
+  if(act.k==='pinch'){const o=[...P].find(([i])=>i!==e.pointerId)?.[1];if(!o)return;const d0=Math.hypot(old[0]-o[0],old[1]-o[1])||1,d1=Math.hypot(q[0]-o[0],q[1]-o[1])||1,f=fitS(),s=Math.max(f*.8,Math.min(9,view.s*d1/d0)),k=s/view.s,mx=(old[0]+o[0])/2,my=(old[1]+o[1])/2,nx=(q[0]+o[0])/2,ny=(q[1]+o[1])/2;
+    view.x=nx-(mx-view.x)*k;view.y=ny-(my-view.y)*k;view.s=s;G.fit=false;P.set(e.pointerId,q);clamp();return}
+  P.set(e.pointerId,q);if(e.pointerId!==act.id)return;act.far=Math.max(act.far,Math.hypot(q[0]-act.q0[0],q[1]-act.q0[1]));
+  if(act.k==='pan'){if(act.far>6){view.x+=q[0]-old[0];view.y+=q[1]-old[1];G.fit=false;clamp()}return}
+  const ev=e.getCoalescedEvents?.();for(const c of ev?.length?ev:[e]){const n=at(c),a=toPic(act.last),b=toPic(n);stamp(a[0],a[1],b[0],b[1],SZ[size]/view.s);act.last=n}});
+function up(e){if(!P.delete(e.pointerId))return;clearTimeout(halten);if(!act)return;if(act.k==='wait'){if(!P.size)act=null;return}
+  if(act.k==='pinch'){act=P.size?{k:'wait'}:null;return}
+  if(e.pointerId!==act.id){if(!P.size)act=null;return}
+  const a=act;act=null;const tap=e.type==='pointerup'&&a.tap&&a.far<7&&performance.now()-a.t<420,r=regAt(toPic(a.q0));
+  const other=r>=0&&!G.done[r]&&G.col[r]!==G.sel,selVor=G.sel;
+  if(a.k==='paint'){const ok=end();if(!ok&&other&&!tap)toast(`Hier kommt die ${G.col[r]+1} hin. Lange drücken wählt die Farbe.`)}
+  else if(tap&&!other&&r>=0&&!G.done[r]&&tool==='fill'){begin();flood(r);end()}
+  // Doppeltippen auf dasselbe Feld malt die ganze Flaeche aus; ein falsches Feld wird nur kurz dunkelgrau
+  if(!tap||r<0||tool==='move'){lastTap=null;return}
+  if(other){lastTap=null;mark(r);buzz(40);return}
+  const now=performance.now(),l=lastTap;lastTap={r,t:now,q:a.q0,sel:selVor};
+  if(l&&l.r===r&&now-l.t<450&&Math.hypot(a.q0[0]-l.q[0],a.q0[1]-l.q[1])<24&&l.sel===G.sel&&G.col[r]===G.sel){lastTap=null;begin();flood(r);end()}}
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('wheel',e=>{e.preventDefault();if(!G||replaying)return;const q=at(e),k=Math.exp(-e.deltaY*.002),s=Math.max(fitS()*.8,Math.min(9,view.s*k)),f=s/view.s;view.x=q[0]-(q[0]-view.x)*f;view.y=q[1]-(q[1]-view.y)*f;view.s=s;G.fit=false;clamp()},{passive:false});
+// Beim blossen Antippen nichts unterdruecken, sonst entsteht kein Klick und damit keine Vibration
+$('stage').addEventListener('touchmove',e=>{if(e.target===cv&&(!act||act.k==='pinch'||act.far>=7))e.preventDefault()},{passive:false});
+$('stage').addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
+/* ---------- Bedienung ---------- */
+let tt;function toast(m){$('toast').textContent=m;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),2600)}
+const pct=o=>{const a=o.got.reduce((x,y)=>x+y,0),n=o.W*o.H;return a===n?100:Math.min(99,Math.floor(a/n*100))};
+function prog(){$('pct').textContent=pct(G)+' %';$('undo').disabled=!G.undo.length;for(const b of $('pal').children){const i=+b.dataset.i;b.style.setProperty('--p',G.got[i]/G.tot[i]*100+'%');b.hidden=G.got[i]>=G.tot[i]}}
+function select(i){const old=G.sel;G.sel=i;if(old!==i)shadeCol(old);shadeCol(i);for(const b of $('pal').children){const on=+b.dataset.i===i;b.setAttribute('aria-pressed',on);if(on){const p=$('pal');p.scrollTo({left:b.offsetLeft-p.offsetLeft-p.clientWidth/2+27,top:b.offsetTop-p.offsetTop-p.clientHeight/2+27,behavior:calm?'auto':'smooth'})}}need()}
+function labels(){$('tBrush').setAttribute('aria-pressed',tool==='brush');$('tFill').setAttribute('aria-pressed',tool==='fill');$('tMove').setAttribute('aria-pressed',tool==='move');$('size').style.visibility=tool==='brush'?'':'hidden';const i=$('size').firstElementChild;i.style.width=i.style.height=[8,16,26][G?.cells?pxSize:size]+'px';i.style.borderRadius=G?.cells?'3px':'50%';$('stein').setAttribute('aria-pressed',steine);$('reset').textContent='Von vorn anfangen';$('reset').dataset.sure=''}
+$('tBrush').onclick=()=>{tool='brush';labels()};$('tFill').onclick=()=>{tool='fill';labels();toast('Tippe auf die grauen Felder.')};$('tMove').onclick=()=>{tool='move';labels()};
+$('size').onclick=()=>{if(G?.cells)pxSize=(pxSize+1)%3;else size=(size+1)%3;labels()};
+$('undo').onclick=()=>{if(replaying||stroke)return;blende(G,0);const s=G.undo.pop();if(s){$('done').hidden=true;revert(s);select(G.ix[s.px[0]]);prog();saveSoon()}};
+$('find').onclick=()=>{if(replaying)return;blende(G,0);const c=toPic([vw/2,vh/2]);let m=1e18,b=-1;for(let i=0;i<G.n;i++)if(G.col[i]===G.sel&&!G.done[i]){const d=(G.nx[i]-c[0])**2+(G.ny[i]-c[1])**2;if(d<m){m=d;b=i}}if(b<0)return;
+  const s=Math.max(view.s,Math.min(5,Math.max(fitS()*1.3,16/G.nr[b])));G.fit=false;glide({s,x:vw/2-G.nx[b]*s,y:vh/2-G.ny[b]*s});pulse={x:G.nx[b],y:G.ny[b],t:performance.now()};need()};
+$('stein').onclick=()=>{if(!G||replaying||opening||stroke)return;blende(G,0);steine=!steine;try{localStorage.setItem('mzn-steine',steine?'an':'aus')}catch{}labels();for(let p=0;p<G.on.length;p++)if(G.on[p])shade(p);flush(0,0,G.W-1,G.H-1);toast((G.cells?'Glitzersteine ':'Glitzer ')+(steine?'an':'aus'));if(G.got.some(x=>x))saveSoon()};
+$('more').onclick=()=>{labels();$('menu').hidden=!$('menu').hidden};
+$('fit').onclick=()=>{fit();$('menu').hidden=true};
+$('reset').onclick=async()=>{const b=$('reset');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Wirklich alles löschen?';return}$('menu').hidden=true;const id=G.id;clearTimeout(sv);sv=0;await del('prog',id);open(id)};
+/* ---------- Speichern ---------- */
+let sv=0;const saveSoon=()=>{clearTimeout(sv);sv=setTimeout(save,700)};
+function save(){clearTimeout(sv);sv=0;const o=G;if(!o||replaying)return;const N=o.W*o.H,bits=new Uint8Array((N>>3)+1);for(let p=0;p<N;p++)if(o.on[p])bits[p>>3]|=1<<(p&7);
+  const c=document.createElement('canvas');c.width=300;c.height=Math.round(300*o.H/o.W);const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(o.cnv,0,0,c.width,c.height);
+  return put('prog',{any:+o.got.some(x=>x>0),rein:1,stein:steine?(o.cells?2:3):0,id:o.id,n:N,bits,order:o.order.slice(),sel:o.sel,pct:pct(o),thumb:c.toDataURL('image/jpeg',.85),upd:Date.now()})}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&sv)save()});addEventListener('pagehide',()=>sv&&save());
+/* ---------- Originalfoto ---------- */
+// oz = soll das Original zu sehen sein, oa = wie deckend es gerade ist
+const bez=o=>/gemaelde|mode/.test(mem.photo[stamm(o.id)]?.art)?'Original':'Originalfoto';
+function origKnopf(o){for(const i of['orig','orig2'])$(i).setAttribute('aria-pressed',!!o.oz);$('orig').setAttribute('aria-label',o.oz?'Weiter malen':bez(o)+' zeigen');$('orig2').textContent=o.oz?'Gemaltes Bild':bez(o)}
+function blende(o,z,ms=260){if(!o||!z&&!o.oz&&!o.oa)return Promise.resolve();o.oz=z;origKnopf(o);if(calm)ms=0;const a=o.oa||0,t0=performance.now(),nr=o.bn=(o.bn||0)+1;
+  return new Promise(ok=>{const f=()=>{if(G!==o||o.bn!==nr)return ok();const k=ms?Math.min(1,(performance.now()-t0)/ms):1;o.oa=a+(z-a)*k*k*(3-2*k);need();k<1?requestAnimationFrame(f):ok()};f()})}
+const hatOriginal=p=>!!p&&!!(p.src||p.auto&&NACHSCHUB);
+function original(o){const p=mem.photo[stamm(o.id)];return o.op??=(async()=>{
+  if(p.auto&&!p.gr&&NACHSCHUB)try{await originalHolen(p)}catch(e){console.warn(e)}
+  if(!p.src)return null;const i=new Image;i.src=p.echt||p.src;await i.decode();return o.orig=i})().catch(()=>null).then(i=>{if(!i)o.op=undefined;return i})}
+async function origZeigen(){const o=G;if(!o||replaying||opening||stroke)return;if(o.oz)return blende(o,0);
+  if(!o.orig)toast(bez(o)+' wird geladen …');const i=await original(o);if(G!==o||replaying)return;if(!i)return toast(`Das ${bez(o)} konnte nicht geladen werden. Bist du online?`);
+  blende(o,1);toast($('done').hidden?`Das ist das ${bez(o)}. Noch mal tippen, dann malst du weiter.`:`Das ist das ${bez(o)}.`)}
+$('orig').onclick=$('orig2').onclick=origZeigen;
+// Nach dem Aufbauen geht das gemalte Bild langsam in das Originalfoto ueber
+async function enthuellen(o){const warte=ms=>new Promise(r=>setTimeout(r,ms));
+  if(hatOriginal(mem.photo[stamm(o.id)])){const[i]=await Promise.all([Promise.race([original(o),warte(5000)]),warte(calm?0:700)]);if(G!==o)return;if(i){await blende(o,1,2200);await warte(calm?0:900)}}
+  if(G!==o)return;replaying=false;$('done').hidden=false}
+/* ---------- Finale ---------- */
+function finale(){save();fit();play()}
+function play(){if(replaying)return;$('done').hidden=true;const o=G;blende(o,0,0);replaying=true;const keep=o.on;o.on=new Uint8Array(keep.length);const s=o.sel;o.sel=-1;const d=o.done;o.done=new Uint8Array(o.n);
+  for(let p=0;p<keep.length;p++)shade(p);flush(0,0,o.W-1,o.H-1);let i=0;const t0=performance.now(),T=calm?1:Math.min(6000,1500+o.n*12);
+  const st=()=>{if(G!==o)return;const to=Math.min(o.n,Math.ceil((performance.now()-t0)/T*o.n));for(;i<to;i++){const r=o.order[i];for(let j=o.st[r];j<o.st[r+1];j++)o.on[o.px[j]]=1;o.done[r]=1;shadeReg(r)}flush(0,0,o.W-1,o.H-1);
+    if(i<o.n)requestAnimationFrame(st);else{o.on=keep;o.done=d;o.sel=s;enthuellen(o)}};requestAnimationFrame(st)}
+$('replay').onclick=play;
+let dl=null;self.claude?.use?.('downloads').then(d=>{if(d){dl=d;$('save').hidden=$('save2').hidden=false}}).catch(()=>{});
+if(nativ('bild'))$('save').hidden=$('save2').hidden=false;
+const savePng=()=>{if(!G||!dl&&!nativ('bild'))return;$('menu').hidden=true;if(nativ('bild'))return nativ('bild').postMessage(G.cnv.toDataURL('image/png').split(',')[1]);G.cnv.toBlob(async b=>{try{await dl.save({filename:G.id.replace(/[^a-z0-9]/g,'')+'.png',data:b})}catch{toast('Das Bild wurde nicht gesichert.')}},'image/png')};$('save').onclick=$('save2').onclick=savePng;
+/* ---------- Ansichten ---------- */
+async function open(id){if(opening)return;opening=true;einAuf=false;$('home').hidden=$('photo').hidden=true;$('game').hidden=false;$('done').hidden=$('menu').hidden=true;$('pal').innerHTML='';G=null;vw=0;ctx.clearRect(0,0,1e4,1e4);$('pct').textContent='Moment …';
+  await new Promise(r=>setTimeout(r,30));
+  try{await bereit(id,1);G=build(id)}catch(e){console.error(e);opening=false;home();return}
+  const o=G;if(!(o.tot[o.sel]&&o.got[o.sel]<o.tot[o.sel]))o.sel=Math.max(0,o.pal.findIndex((_,i)=>o.tot[i]&&o.got[i]<o.tot[i]));
+  $('pal').innerHTML=o.pal.map((c,i)=>o.tot[i]?`<button data-i="${i}" aria-label="Farbe ${i+1}" aria-pressed="false"><span style="background:${c};color:${lum(o.rgb[i])>150?'#3a2b42':'#fff'}">${i+1}</span></button>`:'').join('');
+  for(let p=0;p<o.on.length;p++)shade(p);o.g.putImageData(o.img,0,0);
+  labels();prog();select(o.sel);o.fit=true;measure();opening=false;{const m=mem.prog[id];if(m&&(!m.rein||(+m.stein||0)!==(steine?(o.cells?2:3):0)))saveSoon()}{const h=hatOriginal(mem.photo[stamm(id)]);$('orig').hidden=$('orig2').hidden=!h;origKnopf(o);if(h)setTimeout(()=>G===o&&original(o),400)}if(pct(o)===100)$('done').hidden=false;else if(o.cells)toast('Mit zwei Fingern heranzoomen, dann siehst du die Zahlen.')}
+$('pal').onclick=e=>{const b=e.target.closest('button');if(b&&!replaying){blende(G,0);select(+b.dataset.i)}};
+// Bereiche: neu = noch nichts gemalt, arbeit = angefangen, fertig = 100 %
+let tab='neu';
+function stand(s){if(!s)return'neu';if(s.pct===100)return'fertig';if(s.pct>0)return'arbeit';if(s.any===undefined)s.any=s.bits.some(b=>b)?1:0;return s.any?'arbeit':'neu'}
+$('nav').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.t;wahl=null;cards();$('home').scrollIntoView();scrollTo(0,0)}};
+function home(){if(G&&sv)save();G=null;need();replaying=false;P.clear();act=stroke=null;$('game').hidden=$('photo').hidden=true;$('home').hidden=false;cards()}
+$('back').onclick=()=>{if(!opening)home()};$('home2').onclick=()=>{if(!opening){tab='neu';home();scrollTo(0,0)}};
+const thumbs={},jobs=[];let rechnet=false;
+async function work(){if(rechnet)return;rechnet=true;while(jobs.length){if(opening||G){await new Promise(r=>setTimeout(r,300));continue}
+    const i=Math.max(0,jobs.findIndex(j=>j.c.isConnected)),j=jobs.splice(i,1)[0];try{await j.f()}catch(e){console.warn(e)}await new Promise(r=>setTimeout(r,16))}rechnet=false}
+const spaeter=(c,f)=>{jobs.push({c,f});setTimeout(work)};
+// Startseite: Fotos als Originalfoto zeigen, verkleinert und nacheinander gezeichnet
+function origBild(o){const k=o.id+'~orig';if(thumbs[k])return thumbs[k];const c=document.createElement('canvas');c.width=3;c.height=4;c.classList.add('wart');
+  spaeter(c,async()=>{const i=new Image;i.src=o.src;await i.decode();const f=480/Math.min(i.naturalWidth,i.naturalHeight);c.width=Math.round(i.naturalWidth*f);c.height=Math.round(i.naturalHeight*f);const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(i,0,0,c.width,c.height);c.classList.remove('wart')});return thumbs[k]=c}
+function thumb(id){if(thumbs[id])return thumbs[id];const b=base(id),px=id.endsWith(PX),a=ART.find(x=>x.id===b),c=document.createElement('canvas');if(px)c.className='pix';
+  if((b.includes('~')||alt(id))&&!fertigeStufe(id)&&!a){const o=mem.photo[stamm(b)];paintIdx(c,px?cellsOf(o.id):feldBild(o));c.classList.add('wart');spaeter(c,async()=>{if(!await bereit(id))return;paintIdx(c,px?cellsOf(b):feldBild(fassung(b)));c.classList.remove('wart')})}
+  else if(px)spaeter(c,()=>paintIdx(c,cellsOf(b)));
+  else if(a){const w=a.w||900,h=a.h||1200;c.width=360;c.height=360*h/w;const g=c.getContext('2d');g.scale(360/w,360/w);a.draw(pen(g,i=>a.pal[i]))}else paintIdx(c,feldBild(fassung(b)));return thumbs[id]=c}
+function paintIdx(c,o){c.width=o.w;c.height=o.h;const g=c.getContext('2d'),d=g.createImageData(o.w,o.h),q=o.pal.map(rgb);for(let p=0;p<o.ix.length;p++){d.data.set(q[o.ix[p]],p*4);d.data[p*4+3]=255}g.putImageData(d,0,0)}
+let stil='foto';
+function modes(){for(const b of $('mode').children)b.setAttribute('aria-pressed',b.dataset.m===mode);for(const b of $('mSeg').children)b.setAttribute('aria-pressed',b.dataset.m===stil);$('kRow').hidden=$('dRow').hidden=stil==='foto';$('dRow').firstChild.data=stil?'Kästchen':'Feldgröße'}
+function setMode(m){mode=m;try{localStorage.setItem('mzn-mode',m)}catch{}modes()}
+$('mode').onclick=e=>{const m=e.target.dataset.m;if(m!=null){setMode(m);cards()}};
+// Einstellungen auf der Startseite: normalerweise zugeklappt, rechts steht kurz, was gerade gilt
+let einAuf=false;
+function einZeigen(){$('ein').hidden=!einAuf;$('einKnopf').setAttribute('aria-expanded',einAuf);$('einText').textContent=einAuf?'':($('stufeRow').hidden?'':STUFEN[stufe][0]+', ')+(mode?'Pixel':'Felder')}
+const einZu=()=>{einAuf=false;einZeigen()};
+$('einKnopf').onclick=()=>{einAuf=!einAuf;einZeigen()};
+let cat='alle';try{cat=localStorage.getItem('mzn-thema')||'alle'}catch{}
+const CATS=[['alle','Alle'],['mode','Mode'],['essen','Essen'],['tiere','Tiere'],['orte','Natur und Orte'],['muster','Mandalas']],RANG=CATS.map(c=>c[0]),neu=x=>x.seit&&Date.now()-Date.parse(x.seit)<18144e5;
+$('cats').onclick=e=>{const c=e.target.dataset.c;if(c){cat=c;try{localStorage.setItem('mzn-thema',c)}catch{}cards()}};
+// Name und Herkunft zu einer Kennung; null, wenn das Foto geloescht wurde
+function wer(id){const b=base(id),a=ART.find(x=>x.id===b);if(a)return a.name;const o=mem.photo[stamm(b)];if(!o)return null;if(o.auto)return o.name;const l=Object.values(mem.photo).filter(x=>!x.auto).sort((x,y)=>x.at-y.at);return'Mein Foto '+(l.indexOf(o)+1)}
+function cards(){if(tab==='neu')wahl=null;modes();const L={arbeit:[],fertig:[]};for(const s of Object.values(mem.prog)){const t=stand(s);if(L[t]&&wer(s.id))L[t].push(s)}
+  for(const b of $('nav').children){b.setAttribute('aria-pressed',b.dataset.t===tab);const i=b.querySelector('i');if(i)i.textContent=L[b.dataset.t].length||''}
+  const start=tab==='neu';$('titel').textContent=start?'My happy Place':tab==='arbeit'?'In Arbeit':'Fertig gemalt';$('einWrap').hidden=$('neuRow').hidden=$('cats').hidden=!start;einZeigen();
+  wahlZeigen();if(!start)return mappe(L[tab].sort((a,b)=>b.upd-a.upd));if(!RANG.includes(cat))cat='alle';$('cats').innerHTML=CATS.map(([i,n])=>`<button data-c="${i}" aria-pressed="${i===cat}">${n}</button>`).join('');
+  const pass=x=>cat==='alle'||x.cat===cat,rang=(a,b)=>RANG.indexOf(a.cat)-RANG.indexOf(b.cat);const w=$('cards'),sx=mode?PX:'';w.textContent='';const alle=Object.values(mem.photo).sort((a,b)=>b.at-a.at),ph=alle.filter(o=>!o.auto&&!o.weg),web=alle.filter(o=>o.auto&&!o.weg&&pass(o));
+  const groups=[...Object.keys(ARTEN).sort((a,b)=>(b===art)-(a===art)).map(k=>[ARTEN[k][1],web.filter(o=>(o.art||'foto')===k).map(o=>({id:inStufe(o,stufe),name:o.name,mine:1}))]),['Neu für dich',ART.filter(x=>neu(x)&&pass(x)).reverse()],['Meine Fotos',cat!=='alle'?[]:ph.map((o,i)=>({id:o.id,name:'Mein Foto '+(ph.length-i),mine:1}))],...[[1,'Einfach'],[2,'Mittel'],[3,'Detailliert']].map(([l,t])=>[t,ART.filter(x=>x.lv===l&&pass(x)&&!neu(x)).sort(rang)])];
+  let zahl=0;for(const[title,alleX]of groups){const list=alleX.filter(x=>stand(mem.prog[x.id+sx])==='neu');if(!list.length)continue;zahl+=list.length;const h=document.createElement('h2');h.textContent=title;w.append(h);for(const x of list){const id=x.id+sx,s=mem.prog[id],cell=document.createElement('div'),b=document.createElement('button');cell.className='cell';b.className='card';
+    const foto=x.mine&&mem.photo[stamm(id)];b.append(foto?.src?origBild(foto):thumb(id));
+    const n=document.createElement('b');n.textContent=x.name;b.append(n);b.onclick=()=>open(id);cell.append(b);
+    if(x.mine){const d=document.createElement('button');d.className='del';d.textContent='✕';d.setAttribute('aria-label','Foto löschen');d.onclick=async()=>{if(d.textContent==='✕'){d.textContent='Löschen?';setTimeout(()=>d.textContent='✕',3000);return}const o=mem.photo[stamm(x.id)];if(angefangen(o.id)){o.weg=1;await put('photo',o)}else{await del('photo',o.id);for(const k of Object.keys(mem.prog))if(stamm(k)===o.id)await del('prog',k);for(const k in thumbs)if(stamm(k)===o.id)delete thumbs[k]}cards()};cell.append(d)}
+    w.append(cell)}}
+  if(!zahl)leer('Hier hast du schon alles angefangen oder fertig gemalt.','Alle Themen zeigen',()=>{cat='alle';cards()})}
+function leer(text,knopf,f){const d=document.createElement('div'),p=document.createElement('p'),b=document.createElement('button');d.className='leer';p.textContent=text;b.className='btn';b.textContent=knopf;b.onclick=f;d.append(p,b);$('cards').append(d)}
+// Auswahl zum Zuruecksetzen: null = aus, sonst die angetippten Bilder
+let wahl=null;
+function wahlZeigen(){$('wahl').hidden=!wahl;$('nav').hidden=!!wahl;const b=$('wZurueck');b.dataset.sure='';if(!wahl)return;b.disabled=!wahl.size;b.textContent=wahl.size?`${wahl.size} zurücksetzen`:'Zurücksetzen';const k=[...$('cards').querySelectorAll('.card')];$('wAlle').textContent=k.length&&wahl.size===k.length?'Keine':'Alle'}
+$('wAb').onclick=()=>{wahl=null;cards()};
+$('wAlle').onclick=()=>{const k=[...$('cards').querySelectorAll('.card')],an=wahl.size<k.length;wahl=new Set(an?k.map(b=>b.dataset.id):[]);for(const b of k)b.setAttribute('aria-pressed',an);wahlZeigen()};
+$('wZurueck').onclick=async()=>{const b=$('wZurueck');if(!wahl?.size)return;if(!b.dataset.sure){b.dataset.sure='1';b.textContent=wahl.size===1?'Wirklich zurücksetzen?':`Wirklich ${wahl.size} zurücksetzen?`;return}
+  const ids=[...wahl];wahl=null;for(const id of ids){await del('prog',id);const o=mem.photo[stamm(id)];if(o){delete o.weg;o.at=Date.now();await put('photo',o)}}cards()}; // neues Datum, sonst raeumt die App alte ungemalte Fotos gleich weg
+// Sammelmappe: angefangene oder fertige Bilder, Felder und Pixel zusammen, zuletzt gemalte zuerst
+function mappe(l){const w=$('cards'),fertig=tab==='fertig';w.textContent='';
+  if(!l.length)return leer(fertig?'Noch ist kein Bild ganz fertig. Sobald du eins zu 100 % ausgemalt hast, liegt es hier.':'Du hast gerade kein Bild angefangen.','Bild aussuchen',()=>{tab='neu';cards()});
+  {const z=document.createElement('div'),t=document.createElement('span'),b=document.createElement('button');z.className='wzeile';t.textContent=wahl?'Tippe die Bilder an, die du neu malen möchtest.':'';z.append(t);if(!wahl){b.className='btn';b.textContent='Auswählen';b.onclick=()=>{wahl=new Set;cards()};z.append(b)}w.append(z)}
+  for(const s of l){const cell=document.createElement('div'),b=document.createElement('button'),n=document.createElement('b'),a=document.createElement('span');cell.className='cell';b.className='card';
+    if(s.thumb){const i=new Image;i.src=s.thumb;i.alt='';b.append(i)}else b.append(thumb(s.id));
+    a.className='art';{const o=mem.photo[stamm(s.id)];a.textContent=(s.id.endsWith(PX)?'Pixel':'Felder')+(o?.auto?', '+STUFEN[base(s.id).split('~')[1]||o.st||'foto'][0]:'')}n.textContent=wer(s.id)+(fertig?'':s.pct?` (${s.pct} %)`:' (unter 1 %)');b.append(n);
+    if(!fertig){const m=document.createElement('span');m.className='meter';m.innerHTML=`<i style="width:${Math.max(2,+s.pct||0)}%"></i>`;b.append(m)}
+    b.dataset.id=s.id;if(wahl){b.setAttribute('aria-pressed',wahl.has(s.id));const h=document.createElement('span');h.className='haken';h.innerHTML='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';b.append(h);b.onclick=()=>{const an=!wahl.has(s.id);wahl[an?'add':'delete'](s.id);b.setAttribute('aria-pressed',an);wahlZeigen()}}else b.onclick=()=>open(s.id);cell.append(b,a);w.append(cell)}}
+/* ---------- Stil "Wie Foto": feine Kaestchen, viele abgestufte Farbtoene ---------- */
+const LINR=Float32Array.from({length:256},(_,i)=>{const v=i/255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});
+function fotoRaster(d,w,h,L=130,K=100){
+  const f=L/Math.max(w,h),W=Math.round(w*f),H=Math.round(h*f),N=W*H,A=new Float32Array(N*3),C=new Float32Array(N*4);
+  for(let y=0;y<h;y++){const a=Math.min(H-1,y*H/h|0)*W;for(let x=0;x<w;x++){const q=(a+Math.min(W-1,x*W/w|0))*4,p=(y*w+x)*4;C[q]+=LINR[d[p]];C[q+1]+=LINR[d[p+1]];C[q+2]+=LINR[d[p+2]];C[q+3]++}}
+  for(let i=0;i<N;i++){const n=C[i*4+3]||1,r=C[i*4]/n,g=C[i*4+1]/n,b=C[i*4+2]/n,l=Math.cbrt(.4122*r+.5363*g+.0515*b),m=Math.cbrt(.2119*r+.6807*g+.1074*b),s=Math.cbrt(.0883*r+.2817*g+.63*b);A[i*3]=.2105*l+.7936*m-.0041*s;A[i*3+1]=(1.978*l-2.4286*m+.4506*s)*1.9;A[i*3+2]=(.0259*l+.7828*m-.8087*s)*1.9}
+  let s=23;const rnd=()=>(s=s*16807%2147483647)/2147483647,Z=[[...A.subarray(0,3)]],D=(i,c)=>(A[i*3]-c[0])**2+(A[i*3+1]-c[1])**2+(A[i*3+2]-c[2])**2,best=new Float32Array(N).fill(1e9);
+  while(Z.length<K){const c=Z[Z.length-1];let t=0;for(let i=0;i<N;i++){const e=D(i,c);if(e<best[i])best[i]=e;t+=best[i]}let q=rnd()*t,i=0;while(i<N-1&&(q-=best[i])>0)i++;Z.push([...A.subarray(i*3,i*3+3)])}
+  const ix=new Uint8Array(N),zu=()=>{for(let i=0;i<N;i++){let m=1e9,b=0;for(let k=0;k<K;k++){const e=D(i,Z[k]);if(e<m){m=e;b=k}}ix[i]=b}};
+  for(let t=0;t<12;t++){zu();const S=Z.map(()=>[0,0,0,0]);for(let i=0;i<N;i++){const a=S[ix[i]];a[0]+=A[i*3];a[1]+=A[i*3+1];a[2]+=A[i*3+2];a[3]++}S.forEach((a,k)=>{if(a[3])Z[k]=[a[0]/a[3],a[1]/a[3],a[2]/a[3]]})}
+  zu();{const n=Z.map(()=>0);for(const i of ix)n[i]++;sparen(Z,n,K>60?.00018:.0011);K=Z.length;zu()}
+  // einzelne Kaestchen, die sich kaum vom Nachbarn unterscheiden, angleichen
+  for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=y*W+x,n=[ix[i-1],ix[i+1],ix[i-W],ix[i+W]];if(n.includes(ix[i]))continue;let m=.0022,b=-1;for(const k of n){const e=D(i,Z[k]);if(e<m){m=e;b=k}}if(b>=0)ix[i]=b}
+  const R=Array.from({length:K},()=>[0,0,0,0]);for(let i=0;i<N;i++){const a=R[ix[i]],n=C[i*4+3]||1;for(let k=0;k<3;k++)a[k]+=C[i*4+k]/n;a[3]++}
+  const srgb=v=>Math.max(0,Math.min(255,Math.round(255*(v<=.0031308?v*12.92:1.055*v**(1/2.4)-.055)))),use=R.map((a,i)=>({i,n:a[3],c:a.slice(0,3).map(v=>srgb(v/(a[3]||1)))})).filter(a=>a.n).sort((a,b)=>lum(b.c)-lum(a.c)),map=[];
+  const pal=use.map((u,k)=>{map[u.i]=k;const g=lum(u.c);return'#'+u.c.map(v=>Math.max(0,Math.min(255,Math.round(g+(v-g)*1.08))).toString(16).padStart(2,'0')).join('')});for(let i=0;i<N;i++)ix[i]=map[ix[i]];
+  return{w:W,h:H,ix,pal,foto:1}}
+/* ---------- Echte Fotos automatisch laden (gemeinfrei, Wikimedia Commons) ---------- */
+const THEMEN=[['cake','Kuchen','essen'],['shoes','Schuhe','mode'],['coffee','Kaffee','essen'],['dress','Kleid','mode'],['flowers','Blumen','orte'],['cupcake','Cupcakes','essen'],['boots','Stiefel','mode'],['strawberry','Erdbeeren','essen'],['cat','Katze','tiere'],['breakfast','Frühstück','essen'],
+ ['jewelry','Schmuck','mode'],['macarons','Macarons','essen'],['beach','Strand','orte'],['tea','Tee','essen'],['handbag','Handtasche','mode'],['fruit','Obst','essen'],['bird','Vogel','tiere'],['ice cream','Eis','essen'],['sunglasses','Sonnenbrille','mode'],['dessert','Dessert','essen'],
+ ['scarf','Schal','mode'],['pancakes','Pfannkuchen','essen'],['roses','Rosen','orte'],['pizza','Pizza','essen'],['hat','Hut','mode'],['chocolate','Schokolade','essen'],['dog','Hund','tiere'],['salad','Salat','essen'],['makeup','Make-up','mode'],['bread','Brot','essen'],
+ ['necklace','Halskette','mode'],['berries','Beeren','essen'],['mountain lake','Bergsee','orte'],['cocktail','Cocktail','essen'],['sweater','Pullover','mode'],['donuts','Donuts','essen'],['butterfly','Schmetterling','tiere'],['vegetables','Gemüse','essen'],['wedding dress','Brautkleid','mode'],['cookies','Kekse','essen']];
+const GEMAELDE=[['intitle:fruit still life painting','Obststillleben','essen'],['intitle:flowers vase painting','Blumenstrauß','orte'],['garden painting impressionism','Im Garten','orte'],['intitle:cake still life','Kuchenstillleben','essen'],['intitle:roses painting canvas','Rosen','orte'],['intitle:seascape painting','Am Meer','orte'],['intitle:cat painting canvas','Katze','tiere'],['intitle:breakfast still life painting','Frühstück','essen'],['landscape painting impressionism','Landschaft','orte'],['intitle:apples still life painting','Äpfel','essen'],
+ ['intitle:winter landscape painting','Winterlandschaft','orte'],['intitle:lemons still life painting','Zitronen','essen'],['intitle:harbor painting canvas','Hafen','orte'],['intitle:grapes still life painting','Trauben','essen'],['intitle:parrot painting canvas','Papagei','tiere'],['intitle:tulips painting','Tulpen','orte'],['intitle:strawberries still life','Erdbeeren','essen'],['intitle:river painting impressionism','Am Fluss','orte'],['intitle:peaches still life painting','Pfirsiche','essen'],['intitle:dog painting canvas','Hund','tiere']];
+const MODEBILDER=[['Gazette du Bon Ton','Pariser Mode'],['intitle:fashion intitle:plate evening dress','Abendkleid'],['Journal des Dames et des Modes 1913','Dame in Paris'],['fashion plate ball gown','Ballkleid'],['fashion plate 1912','Mode um 1912'],['fashion plate walking dress','Ausgehkleid'],['Journal des Dames et des Modes chapeau','Dame mit Hut'],['fashion plate 1860s crinoline','Reifrock'],['La Mode illustrée','Mode aus Paris'],['fashion plate summer dress','Sommerkleid'],['fashion plate manteau','Mantel'],['fashion plate 1920s','Zwanzigerjahre']].map(t=>[...t,'mode']);
+const themen=a=>a==='gemaelde'?GEMAELDE:a==='mode'?MODEBILDER:THEMEN;
+const NICHT_KUNST=/\bbw\b|nude|naked|venus|bath|skull|vanitas|\bdead\b|death|hunt|\bgame\b|hare|plucked|crucif|martyr|battle|\bwar\b|verso|frame|chart|cover|pattern|corset|lingerie|casanova|monogram|sketch|\bstudy\b|torquat|stereo|photograph/i;
+const NICHT=/smok|cigar|nude|naked|lingerie|bikini|gun|blood|dead|monochrome|black.and.white|portrait|\b(19|20)\d\d\b/i;
+// Stufen beim Nachladen: Kaestchen auf der langen Seite, Farben, Farben und Feinheit der Felder
+const STUFEN={einfach:['Einfach',44,12,12,3],mittel:['Mittel',80,24,24,0],foto:['Wie Foto',130,100,100,2]};
+let laedt=false,stufe='foto';try{const v=localStorage.getItem('mzn-stufe');if(STUFEN[v])stufe=v}catch{}
+// Comics haben glatte Flaechen und Umrisse: weniger Farben, dafuer kaum weichzeichnen
+const STUFEN_COMIC={einfach:['Einfach',56,12,12,0],mittel:['Mittel',88,26,26,0],foto:['Wie Foto',130,48,48,1]};
+const stufeFuer=(o,st)=>(o?.art==='comic'?STUFEN_COMIC:STUFEN)[st];
+const ARTEN={foto:['Fotos','Echte Fotos'],gemaelde:['Gemälde','Gemälde'],mode:['Modebilder','Modezeichnungen'],comic:['Comics','Comic-Look']};
+let art='foto';try{const v=localStorage.getItem('mzn-art');if(ARTEN[v])art=v}catch{}
+const mehrText=()=>`10 neue ${ARTEN[art][0]} laden`;
+$('art').onclick=e=>{const v=e.target.dataset.a;if(v&&v!==art&&!laedt){art=v;merk('mzn-art',v);stufenZeigen();cards()}};
+function stufenZeigen(){for(const b of $('art').children)b.setAttribute('aria-pressed',b.dataset.a===art);if(!laedt)$('mehr').textContent=mehrText();for(const b of $('stufe').children)b.setAttribute('aria-pressed',b.dataset.s===stufe)}
+$('stufe').onclick=e=>{const v=e.target.dataset.s;if(v&&v!==stufe){stufe=v;merk('mzn-stufe',v);stufenZeigen();cards()}};
+// Jedes echte Foto gibt es in allen Stufen. Die Stufe, in der es geladen wurde, behaelt die alte Kennung
+// (daran haengt der Malstand), die anderen heissen "web-123~mittel" und werden erst bei Bedarf gerechnet.
+const RG=['einfach','mittel','foto'];
+const inStufe=(o,st)=>{const e=o.st||'foto';return st===e||!o.src&&RG.indexOf(st)>RG.indexOf(e)?o.id:o.id+'~'+st};
+const fassung=id=>{const[a,st]=id.split('~');return st?mem.photo[a]?.v?.[st]:mem.photo[a]};
+const FARBSTAND=100,stufeVon=id=>base(id).split('~')[1]||mem.photo[stamm(id)]?.st||'foto';
+// alt = "Wie Foto" mit weniger Farben gerechnet und noch nicht angefangen
+const alt=id=>{const o=mem.photo[stamm(id)],v=fassung(base(id));return!!(o?.auto&&v&&stufeVon(id)==='foto'&&(id.endsWith(PX)?v.kp:v.kf)!==FARBSTAND&&stand(mem.prog[id])==='neu')};
+const fertigeStufe=id=>{const v=fassung(base(id));return!!v&&(id.endsWith(PX)?!!v.foto:!!v.feld)&&!(alt(id)&&mem.photo[stamm(id)].src)};
+const angefangen=id=>Object.values(mem.prog).some(s=>stamm(s.id)===id&&stand(s)!=='neu');
+async function quelle(o){const c=document.createElement('canvas');let b;
+  if(o.src){b=new Image;b.src=o.src;await b.decode()}else{b=document.createElement('canvas');paintIdx(b,o.feld||o)}
+  const w=b.naturalWidth||b.width,h=b.naturalHeight||b.height,f=520/Math.max(w,h),W=c.width=Math.round(w*f),H=c.height=Math.round(h*f),g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';g.drawImage(b,0,0,W,H);return[g.getImageData(0,0,W,H).data,W,H,b]}
+async function bereit(id,oeffnen){const b=base(id),[a,ex]=b.split('~'),o=mem.photo[a];if(!o)return!ex;
+  if(oeffnen&&alt(id)&&!o.src&&NACHSCHUB)await Promise.race([originalHolen(o).catch(()=>{}),new Promise(r=>setTimeout(r,6000))]);
+  if(!ex&&!o.auto||fertigeStufe(id))return true;const S=stufeFuer(o,stufeVon(id));if(!S)return false;if(!ex&&!o.src)return true;
+  const q=await quelle(o),px=id.endsWith(PX);if(mem.photo[a]!==o)return false;if(fertigeStufe(id))return true;
+  const v=ex?((o.v??={})[ex]??={}):o;if(px){Object.assign(v,rasterFuer(o.art,S,q,q[3]));v.kp=FARBSTAND}else{v.feld=felderFuer(o.art,S,q,q[3]);v.kf=FARBSTAND}if(oeffnen)delete thumbs[id];await put('photo',o);return true}
+const merk=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch{return null}};
+// In der App laeuft der Abruf ueber das iPhone selbst (malen://spiel/netz), sonst direkt
+async function hol(u){if(nativ('vibration'))try{const r=await fetch('/netz?u='+encodeURIComponent(u));if(r.status)return r}catch{}return fetch(u)}
+async function geduldig(u,was){for(let v=0;;v++){const r=await hol(u);if(r.ok)return r;if((r.status===429||r.status>=500)&&v<2){melde('Kurze Pause, der Fotodienst ist ausgelastet …');await new Promise(f=>setTimeout(f,PAUSE*(v+1)));continue}throw Error(was+' '+r.status)}}
+let PAUSE=15000;const vorrat={};
+async function suche(n,a){const L=themen(a),[q]=L[n%L.length],foto=L===THEMEN;if(vorrat[q])return vorrat[q];const u='https://commons.wikimedia.org/w/api.php?'+new URLSearchParams({action:'query',format:'json',origin:'*',generator:'search',gsrnamespace:'6',gsrlimit:'50',gsrsearch:`${foto?'unsplash ':''}${q} haslicense:unrestricted filetype:bitmap`,prop:'imageinfo',iiprop:'url|size|extmetadata',iiextmetadatafilter:'LicenseShortName',iiurlwidth:'960'});
+  return vorrat[q]=Object.values((await(await geduldig(u,'Suche')).json()).query?.pages||{}).filter(p=>{const i=p.imageinfo?.[0];return i&&(foto?/unsplash/i.test(p.title)&&!NICHT.test(p.title.replace(/\(unsplash.*/i,'')):!NICHT_KUNST.test(p.title))&&i.width>=(foto?900:700)&&i.width/i.height>(foto?.55:.5)&&i.width/i.height<1.9&&/^(cc0|public domain)/i.test(i.extmetadata?.LicenseShortName?.value||'')&&/^https:\/\/[a-z]+\.wikimedia\.org\//.test(i.thumburl||'')}).sort((a,b)=>a.index-b.index)}
+async function alsBild(b){const blob=await b.blob();try{return await createImageBitmap(blob)}catch{const i=new Image;i.src=URL.createObjectURL(blob);await i.decode();return i}}
+function zuschnitt(bild,L,ganz){let w=bild.width,h=bild.height,sx=0,sy=0;const v=w/h;if(ganz);else if(v>1.34){const z=Math.round(h*1.34);sx=(w-z)>>1;w=z}else if(v<.75){const z=Math.round(w/.75);sy=(h-z)>>1;h=z}
+  const f=L/Math.max(w,h),c=document.createElement('canvas');c.width=Math.round(w*f);c.height=Math.round(h*f);const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';g.drawImage(bild,sx,sy,w,h,0,0,c.width,c.height);return c}
+const gross=(bild,ganz)=>zuschnitt(bild,Math.min(1280,Math.max(bild.width,bild.height)),ganz).toDataURL('image/jpeg',.88);
+// Fotos aus frueheren Fassungen haben noch kein Original: ueber die Seitennummer nachladen, gleicher Ausschnitt
+async function originalHolen(p,u){if(!u){const nr=p.id.slice(4),r=await hol('https://commons.wikimedia.org/w/api.php?'+new URLSearchParams({action:'query',format:'json',origin:'*',pageids:nr,prop:'imageinfo',iiprop:'url|size',iiurlwidth:'960'}));if(!r.ok)throw Error('Original '+r.status);
+  u=(await r.json()).query?.pages?.[nr]?.imageinfo?.[0]?.thumburl}if(!/^https:\/\/[a-z]+\.wikimedia\.org\//.test(u||''))throw Error('Original fehlt');const b=await hol(u);if(!b.ok)throw Error('Original '+b.status);
+  const bild=await alsBild(b);p.src=gross(bild);p.gr=1;bild.close?.();if(mem.photo[p.id]===p)await put('photo',p)}
+// Einmalig: angefangene echte Fotos in "Wie Foto" zuruecksetzen, damit alle die neuen Farben bekommen. Fertige bleiben.
+async function neueFarben(){if(merk('mzn-farben')===String(FARBSTAND))return;for(const s of Object.values(mem.prog)){const o=mem.photo[stamm(s.id)],v=o&&fassung(base(s.id));
+    if(o?.auto&&v&&stufeVon(s.id)==='foto'&&(s.id.endsWith(PX)?v.kp:v.kf)!==FARBSTAND&&stand(s)!=='fertig')await del('prog',s.id)}
+  merk('mzn-farben',String(FARBSTAND))}
+// Fehlende Originale aller Fotos nachholen: eine Anfrage fuer bis zu 50 Fotos, dann die Bilder nacheinander
+async function originaleNachholen(){const l=Object.values(mem.photo).filter(o=>o.auto&&!o.weg&&!o.gr);if(!l.length||!NACHSCHUB)return;const zeig=()=>{if(!G&&!opening&&!$('home').hidden)cards()};
+  try{for(let i=0;i<l.length;i+=50){const teil=l.slice(i,i+50),r=await hol('https://commons.wikimedia.org/w/api.php?'+new URLSearchParams({action:'query',format:'json',origin:'*',pageids:teil.map(o=>o.id.slice(4)).join('|'),prop:'imageinfo',iiprop:'url|size',iiurlwidth:'960'}));if(!r.ok)return;const S=(await r.json()).query?.pages||{};
+    for(const o of teil){if(o.gr||mem.photo[o.id]!==o)continue;try{await originalHolen(o,S[o.id.slice(4)]?.imageinfo?.[0]?.thumburl);zeig()}catch(e){console.warn(e)}await new Promise(f=>setTimeout(f,250))}}}catch(e){console.warn(e)}}
+// Schwarzweisse, braunstichige oder sehr dunkle Vorlagen aussortieren
+function farbig(px){let bunt=0,hell=0,n=0;for(let i=0;i<px.length;i+=28){const m=Math.max(px[i],px[i+1],px[i+2]),k=Math.min(px[i],px[i+1],px[i+2]);if(m-k>62)bunt++;hell+=m;n++}return bunt/n>.07&&hell/n>62}
+// Comic-Look: Flaechen glaetten, Helligkeit stufen, Farben kraeftigen, dunkle Umrisse ziehen
+function comic(q){const f=Math.min(1,900/Math.max(q.width,q.height)),W=Math.round(q.width*f),H=Math.round(q.height*f),N=W*H,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';g.drawImage(q,0,0,W,H);const im=g.getImageData(0,0,W,H),d=im.data;
+  let A=new Float32Array(N*3),B=new Float32Array(N*3);for(let i=0;i<N;i++){A[i*3]=d[i*4];A[i*3+1]=d[i*4+1];A[i*3+2]=d[i*4+2]}
+  const E=new Float32Array(1024);for(let i=0;i<1024;i++)E[i]=Math.exp(-i/95); // Gewicht nach Farbabstand
+  for(let t=0;t<4;t++)for(const quer of[1,0]){const st=quer?1:W,R=5;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x,p=i*3,r=A[p],e=A[p+1],b=A[p+2],k=quer?x:y,m=quer?W:H;let u=0,v=0,w=0,z=0;for(let j=-R;j<=R;j++){if(k+j<0||k+j>=m)continue;const o=(i+j*st)*3,dr=A[o]-r,de=A[o+1]-e,db=A[o+2]-b,D=(dr*dr+de*de+db*db)/12;if(D>=1023)continue;const G=E[D|0];u+=A[o]*G;v+=A[o+1]*G;w+=A[o+2]*G;z+=G}B[p]=u/z;B[p+1]=v/z;B[p+2]=w/z}[A,B]=[B,A]}
+  const Y=new Float32Array(N);for(let i=0;i<N;i++)Y[i]=A[i*3]*.3+A[i*3+1]*.59+A[i*3+2]*.11;
+  const weich=s=>{const R=Math.ceil(s*2.5),K=[];let z=0;for(let j=-R;j<=R;j++){K.push(Math.exp(-j*j/(2*s*s)));z+=K[K.length-1]}let P=Y;for(const quer of[1,0]){const O=new Float32Array(N);for(let y=0;y<H;y++)for(let x=0;x<W;x++){let a=0;for(let j=-R;j<=R;j++){const X=quer?Math.max(0,Math.min(W-1,x+j)):x,Q=quer?y:Math.max(0,Math.min(H-1,y+j));a+=P[Q*W+X]*K[j+R]}O[y*W+x]=a/z}P=O}return P};
+  const g1=weich(1.7),g2=weich(3.4);let M=new Uint8Array(N);for(let i=0;i<N;i++)if(g1[i]-g2[i]<-2.6-g2[i]*.012)M[i]=1;
+  const k=comps(M,W,H);for(let i=0;i<k.n;i++)if(M[k.px[k.st[i]]]&&k.st[i+1]-k.st[i]<110)for(let j=k.st[i];j<k.st[i+1];j++)M[k.px[j]]=0;
+  {const D=M.slice();for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=y*W+x;if(!D[i]&&(D[i-1]||D[i+1]||D[i-W]||D[i+W]))M[i]=1}}
+  const S=8;for(let i=0;i<N;i++){let r=A[i*3],e=A[i*3+1],b=A[i*3+2];const y=Y[i]/255,ys=y+.16*(y-.5)*(1-Math.abs(2*y-1))*2,z=ys*S,fl=Math.floor(z),rest=z-fl,stufe=(fl+Math.min(1,Math.max(0,(rest-.5)*7+.5)))/S,h=(stufe*1.02+.02)*255/Math.max(1,Y[i]);r*=h;e*=h;b*=h;const m=r*.3+e*.59+b*.11,sat=1.5;
+    d[i*4]=m+(r-m)*sat;d[i*4+1]=m+(e-m)*sat;d[i*4+2]=m+(b-m)*sat;if(M[i]){d[i*4]=30;d[i*4+1]=22;d[i*4+2]=38}}
+  g.putImageData(im,0,0);return c}
+// Umrisse des Comics als eigene Farbe ueber Felder oder Kaestchen legen, damit sie beim Vereinfachen nicht verschwinden
+function mitTinte(o,q,ab){const w=o.w,h=o.h,c=document.createElement('canvas');c.width=q.naturalWidth||q.width;c.height=q.naturalHeight||q.height;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(q,0,0);const W=c.width,H=c.height,d=g.getImageData(0,0,W,H).data,T=new Float32Array(w*h),Z=new Float32Array(w*h);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=(y*W+x)*4,p=(y*h/H|0)*w+(x*w/W|0);Z[p]++;if((d[i]-30)**2+(d[i+1]-22)**2+(d[i+2]-38)**2<1100)T[p]++}
+  const pal=[],neu=o.pal.map(f=>{if(Math.max(...rgb(f))<48)return-1;pal.push(f);return pal.length-1}),t=pal.length;pal.push('#1e1626');const ix=o.ix.map((v,p)=>T[p]>Z[p]*ab||neu[v]<0?t:neu[v]);
+  if(!o.foto)clean(ix,w,h,34);return{...o,ix,pal}}
+const rasterFuer=(a,S,q,px)=>{const o=fotoRaster(q[0],q[1],q[2],S[1],S[2]);return a==='comic'?mitTinte(o,px,.45):o},felderFuer=(a,S,q,px)=>{const o=feldRaster(q[0],q[1],q[2],S[3],S[4]);return a==='comic'?mitTinte(o,px,.4):o};
+async function holeFoto(n,gesehen,a){const L=themen(a),[,name,kat]=L[n%L.length],kunst=L!==THEMEN,l=(await suche(n,a)).filter(p=>!gesehen.has(p.pageid));
+  for(let v=0;v<4&&l.length;v++){const p=l.splice(Math.floor(Math.random()*Math.min(l.length,20)),1)[0];gesehen.add(p.pageid);const bild=await alsBild(await geduldig(p.imageinfo[0].thumburl,'Foto'));
+    let c=zuschnitt(bild,520,kunst),px=c.getContext('2d').getImageData(0,0,c.width,c.height).data,src=gross(bild,kunst),echt,k;if(kunst&&!farbig(px)){bild.close?.();continue}
+    if(a==='comic'){echt=src;k=comic(zuschnitt(bild,900));src=k.toDataURL('image/jpeg',.92);c=zuschnitt(k,520,1);px=c.getContext('2d').getImageData(0,0,c.width,c.height).data}bild.close?.();
+    const W=c.width,H=c.height,S=stufeFuer({art:a},stufe),o={id:'web-'+p.pageid+(a==='comic'?'c':''),at:Date.now(),auto:1,art:a,st:stufe,src,...(echt&&{echt}),gr:1,kp:FARBSTAND,kf:FARBSTAND,name,cat:kat,...rasterFuer(a,S,[px,W,H],k),feld:felderFuer(a,S,[px,W,H],k)};await put('photo',o);return o}
+  return null}
+async function fotosLaden(){if(laedt||!NACHSCHUB)return;laedt=true;const k=$('mehr'),t=$('neu');let da=0,fehler=0,grund='';t.hidden=true;
+  const gesehen=new Set(JSON.parse(merk('mzn-gesehen')||'[]'));const a=art,nr='mzn-thema-nr'+(a==='foto'?'':'-'+a);let n=+merk(nr)||0;
+  // je Thema zwei Fotos, das spart Suchanfragen
+  for(let v=0;v<14&&da<10&&fehler<3;v++,n++)for(let z=0;z<2&&da<10;z++){melde(`Lade Bild ${da+1} von 10 …`);try{if(!await holeFoto(n,gesehen,a))break;da++;if(!G&&!opening&&!$('home').hidden)cards()}catch(e){console.warn(e);grund=e.message||'';fehler++;break}await new Promise(r=>setTimeout(r,300))}
+  merk(nr,n);merk('mzn-gesehen',JSON.stringify([...gesehen].slice(-3000)));laedt=false;k.textContent=mehrText();
+  t.textContent=da?da===1?'1 neues Bild ist zum Ausmalen da!':`${da} neue ${ARTEN[a][0]} sind zum Ausmalen da!`:/ 429/.test(grund)?'Der Fotodienst ist gerade ausgelastet. Versuch es in ein paar Minuten noch einmal.':/fetch|load|network|netz|offline/i.test(grund)?'Keine Verbindung zum Fotodienst. Versuch es gleich noch einmal.':`Die Fotos konnten nicht geladen werden${grund?` (${grund})`:' (nichts Passendes gefunden)'}.`;t.hidden=false;if(da){const x=t.textContent;setTimeout(()=>{if(t.textContent===x)t.hidden=true},7000);merk('mzn-foto-tag',tag());if(!G&&!opening&&!$('home').hidden)cards()}}
+const tag=()=>{const d=new Date;return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+// Die iPhone-App hat eine neue Fassung geladen. Umschalten nur auf der Startseite, nie mitten im Malen.
+let neuDa=false;
+self.neueFassung=()=>{neuDa=true;umschalten()};
+function umschalten(){if(neuDa&&!G&&!opening&&!laedt&&!wahl&&!einAuf&&!$('home').hidden&&$('photo').hidden){neuDa=false;try{sessionStorage.setItem('mzn-neu','1')}catch{}nativ('fassung')?.postMessage('laden')}}
+setInterval(umschalten,3000);
+function fassungMelden(){$('fassungText').textContent='Fassung '+FASSUNG;nativ('fassung')?.postMessage('bereit');let n;try{n=sessionStorage.getItem('mzn-neu');sessionStorage.removeItem('mzn-neu')}catch{}
+  if(n&&$('neu').hidden){const t=$('neu').textContent='My happy Place ist auf dem neuesten Stand.';$('neu').hidden=false;setTimeout(()=>{if($('neu').textContent===t)$('neu').hidden=true},6000)}}
+async function fotosHeute(){if(!NACHSCHUB)return;await neueFarben();$('stufeRow').hidden=false;stufenZeigen();einZeigen();$('mehr').hidden=$('quelle').hidden=false;for(const o of Object.values(mem.photo))if(o.auto&&Date.now()-o.at>7*864e5&&!Object.keys(mem.prog).some(k=>stamm(k)===o.id))await del('photo',o.id);originaleNachholen();if(merk('mzn-foto-tag')!==tag())fotosLaden()}
+$('mehr').onclick=()=>{einZu();scrollTo({top:0,behavior:'smooth'});fotosLaden()};
+// Fortschritt steht im Knopf und, bei zugeklapptem Menue, im gelben Hinweis
+function melde(t){$('mehr').textContent=t;$('neu').textContent=t;$('neu').hidden=false}
+/* ---------- Eigenes Foto ---------- */
+let ph=null,kN=16,dN=1,made=null;
+$('file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const i=new Image,u=URL.createObjectURL(f);i.onload=()=>{URL.revokeObjectURL(u);const s=440/Math.max(i.naturalWidth,i.naturalHeight),w=Math.max(40,Math.round(i.naturalWidth*s)),h=Math.max(40,Math.round(i.naturalHeight*s));
+    let c=document.createElement('canvas');c.width=w*2;c.height=h*2;let g=c.getContext('2d');g.imageSmoothingQuality='high';g.fillStyle='#fff';g.fillRect(0,0,w*2,h*2);g.drawImage(i,0,0,w*2,h*2);const c2=document.createElement('canvas');c2.width=w;c2.height=h;g=c2.getContext('2d',{willReadFrequently:true});g.drawImage(c,0,0,w,h);{const f=Math.min(1,1280/Math.max(i.naturalWidth,i.naturalHeight));c.width=Math.round(i.naturalWidth*f);c.height=Math.round(i.naturalHeight*f);const k=c.getContext('2d');k.imageSmoothingQuality='high';k.fillStyle='#fff';k.fillRect(0,0,c.width,c.height);k.drawImage(i,0,0,c.width,c.height)}ph={w,h,d:g.getImageData(0,0,w,h).data,src:c.toDataURL('image/jpeg',.88)};$('home').hidden=true;$('photo').hidden=false;scrollTo(0,0);modes();quant()};
+  i.onerror=()=>{URL.revokeObjectURL(u);const b=document.querySelector('label.btn');b.textContent='Bild nicht lesbar, anderes wählen'};i.src=u};
+function quant(){if(stil==='foto')return preview();for(const b of $('kSeg').children)b.setAttribute('aria-pressed',+b.dataset.v===kN);for(const b of $('dSeg').children)b.setAttribute('aria-pressed',+b.dataset.v===dN);
+  made=feldRaster(ph.d,ph.w,ph.h,kN,dN);preview()}
+// Bis zu 100 Farben, aber nur so viele, wie das Foto wirklich braucht: fast gleiche Toene werden zusammengelegt
+function sparen(Z,n,eps,min=16){for(;Z.length>min;){let m=eps,a=-1,b=-1;for(let i=0;i<Z.length;i++)for(let j=i+1;j<Z.length;j++){const e=(Z[i][0]-Z[j][0])**2+(Z[i][1]-Z[j][1])**2+(Z[i][2]-Z[j][2])**2;if(e<m){m=e;a=i;b=j}}if(a<0)break;const t=n[a]+n[b]||1;Z[a]=Z[a].map((v,k)=>(v*n[a]+Z[b][k]*n[b])/t);n[a]=t;Z.splice(b,1);n.splice(b,1)}return Z}
+function feldRaster(d0,w,h,kN,dN){const N=w*h;let L=new Float32Array(N*3);const lin=v=>(v/=255)<=.04045?v/12.92:((v+.055)/1.055)**2.4,T=Float32Array.from({length:256},(_,i)=>lin(i));
+  for(let p=0;p<N;p++){const r=T[d0[p*4]],g=T[d0[p*4+1]],b=T[d0[p*4+2]],l=Math.cbrt(.4122*r+.5363*g+.0515*b),m=Math.cbrt(.2119*r+.6807*g+.1074*b),s=Math.cbrt(.0883*r+.2817*g+.63*b);L[p*3]=.2105*l+.7936*m-.0041*s;L[p*3+1]=(1.978*l-2.4286*m+.4506*s)*1.6;L[p*3+2]=(.0259*l+.7828*m-.8087*s)*1.6}
+  for(let k=0;k<[4,2,1,12][dN];k++){const M=new Float32Array(L);for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++)for(let c=0;c<3;c++){const q=(y*w+x)*3+c,W=w*3;M[q]=(L[q]*4+(L[q-3]+L[q+3]+L[q-W]+L[q+W])*2+L[q-W-3]+L[q-W+3]+L[q+W-3]+L[q+W+3])/16}L=M}
+  let s=11;const rnd=()=>(s=s*16807%2147483647)/2147483647,S=[];for(let i=0;i<(kN>60?16000:5000);i++)S.push((rnd()*N|0)*3);
+  const C=[[...L.subarray(S[0],S[0]+3)]],dist=(q,c)=>(L[q]-c[0])**2+(L[q+1]-c[1])**2+(L[q+2]-c[2])**2,best=S.map(()=>1e9);
+  while(C.length<kN){const c=C[C.length-1];let t=0;S.forEach((q,i)=>{best[i]=Math.min(best[i],dist(q,c));t+=best[i]});let r=rnd()*t,i=0;while(i<S.length-1&&(r-=best[i])>0)i++;C.push([...L.subarray(S[i],S[i]+3)])}
+  const nr=q=>{let m=1e9,b=0;for(let i=0;i<C.length;i++){const d=dist(q,C[i]);if(d<m){m=d;b=i}}return b};
+  for(let it=0;it<14;it++){const A=C.map(()=>[0,0,0,0]);for(const q of S){const a=A[nr(q)];a[0]+=L[q];a[1]+=L[q+1];a[2]+=L[q+2];a[3]++}A.forEach((a,i)=>{if(a[3])C[i]=[a[0]/a[3],a[1]/a[3],a[2]/a[3]]})}
+  if(kN>36){const n=C.map(()=>0);for(const q of S)n[nr(q)]++;sparen(C,n,kN>60?.00018:.0011);kN=C.length}
+  let ix=new Uint8Array(N);for(let p=0;p<N;p++)ix[p]=nr(p*3);
+  const H=new Uint8Array(kN),R=[2,2,1,5][dN];for(let k=0;k<(dN===3?4:2);k++){const o=ix.slice();for(let y=R;y<h-R;y++)for(let x=R;x<w-R;x++){H.fill(0);let m=0,b=0;for(let v=-R;v<=R;v++)for(let u=-R;u<=R;u++){const c=ix[(y+v)*w+x+u];if(++H[c]>m){m=H[c];b=c}}o[y*w+x]=b}ix=o}
+  clean(ix,w,h,[130,55,24,620][dN]);
+  const sum=Array.from({length:kN},()=>[0,0,0,0]);for(let p=0;p<N;p++){const a=sum[ix[p]];a[0]+=d0[p*4];a[1]+=d0[p*4+1];a[2]+=d0[p*4+2];a[3]++}
+  const use=sum.map((a,i)=>({i,n:a[3],c:a.slice(0,3).map(v=>v/(a[3]||1))})).filter(a=>a.n).sort((a,b)=>lum(b.c)-lum(a.c)),map=[];
+  const pal=use.map((u,k)=>{map[u.i]=k;const g=lum(u.c);return'#'+u.c.map(v=>Math.max(0,Math.min(255,Math.round(g+(v-g)*1.15))).toString(16).padStart(2,'0')).join('')});for(let p=0;p<N;p++)ix[p]=map[ix[p]];
+  return{w,h,ix,pal,L:[40,80,100,40][dN]}}
+function preview(){const c=$('prev'),f=stil==='foto';if(stil){const q=f?made=fotoRaster(ph.d,ph.w,ph.h):raster(made.ix,made.w,made.h,made.pal,made.L);paintIdx(c,q);c.style.width=ph.w+'px'}else{paintIdx(c,made);c.style.width=''}c.className=stil?'pix':''}
+$('mSeg').onclick=e=>{const m=e.target.dataset.m;if(m!=null&&ph){stil=m;modes();quant()}};
+$('kSeg').onclick=e=>{const v=e.target.dataset.v;if(v){kN=+v;quant()}};$('dSeg').onclick=e=>{const v=e.target.dataset.v;if(v){dN=+v;quant()}};
+$('pNo').onclick=()=>{ph=made=null;home()};$('pYes').onclick=async()=>{if(!made)return;const o={id:'foto-'+Date.now(),at:Date.now(),src:ph.src,...made};if(stil==='foto')o.feld=feldRaster(ph.d,ph.w,ph.h,100,2);setMode(stil?'px':'');ph=made=null;await put('photo',o);open(o.id+(stil?PX:''))};
+/* ---------- Start ---------- */
+const hot=self.claude?.hot;hot?.snapshot?.(()=>{if(G&&sv)save();return{open:G?.id||null}});
+try{mode=localStorage.getItem('mzn-mode')==='px'?'px':''}catch{}
+labels();cards();
+const start=async d=>{await loadAll();nachschub();await fotosHeute();fassungMelden();const id=d?.open;if(id&&(mem.photo[stamm(id)]||ART.some(a=>a.id===base(id))))open(id);else if(!G&&!opening&&$('photo').hidden)cards()};
+hot?.ready?hot.ready(start):start(hot?.data);
+self.__t={get G(){return G},get view(){return view},open};
+}
+</script>
+<style>
+/* Abstand zu Dynamic Island, Kamera und Home-Balken */
+#home{padding:env(safe-area-inset-top) env(safe-area-inset-right) calc(110px + env(safe-area-inset-bottom)) env(safe-area-inset-left)}
+#nav{padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right))}
+#game{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);background:var(--bar)}
+#stage{background:var(--desk)}
+#photo{padding:calc(18px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(30px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
+</style></body></html>
