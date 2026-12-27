@@ -7,11 +7,13 @@
 @font-face{font-family:Nunito;font-weight:700;src:url(nunito-latin-700-normal.woff2) format('woff2')}
 @font-face{font-family:Nunito;font-weight:800;src:url(nunito-latin-800-normal.woff2) format('woff2')}
 @font-face{font-family:'Dancing Script';font-weight:700;src:url(dancing-script-latin-700-normal.woff2) format('woff2')}
-:root{color-scheme:light dark;--schleier:light-dark(#ffffff52,#241a30b8);--schleier2:light-dark(#ffffff8f,#241a30cc);--bg:linear-gradient(var(--schleier2),var(--schleier2)),url(hintergrund.jpg) center/cover;--desk:var(--bg);--card:light-dark(#fff,#3b3047);--ink:light-dark(#3a2b42,#f8f0f6);--on:light-dark(#3a2b42,#fff);--sun:light-dark(#4a7088,#b4d3e5);--sunink:light-dark(#fff,#2b2033);--bar:light-dark(#fff,#30273b);--soft:light-dark(#f5e6ec,#54465f);--chip:light-dark(#ffffffa6,#ffffff1f)}
+:root{color-scheme:light;--schleier:light-dark(#ffffff47,#241a30b8);--schleier2:light-dark(#ffffff8f,#241a30cc);--bg:linear-gradient(var(--schleier2),var(--schleier2)),url(hintergrund.jpg) center/cover;--desk:var(--bg);--card:light-dark(#fff,#3b3047);--ink:light-dark(#3a2b42,#f8f0f6);--on:light-dark(#3a2b42,#fff);--sun:light-dark(#ad5073,#f3bccd);--sunink:light-dark(#fff,#2b2033);--bar:light-dark(#fff,#30273b);--soft:light-dark(#fbe6ed,#54465f);--chip:light-dark(#ffffffbf,#ffffff1f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
-html{background:light-dark(#f4dbe3,#2b2036)}
+html{background:#fbe3eb}
+#game{color-scheme:light dark;color:var(--ink)} /* Malen darf abends dunkel sein, die Startseite bleibt hell */
+@media(prefers-color-scheme:dark){#home::before{content:'';position:fixed;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 6px);z-index:2;background:linear-gradient(#8a4a67b3,#8a4a6700);pointer-events:none}} /* weisse Uhrzeit lesbar halten */
 body::before{content:'';position:fixed;inset:0;z-index:-1;background:linear-gradient(var(--schleier),var(--schleier)),url(hintergrund.jpg) center/cover}
 body{margin:0;color:var(--ink);font:700 16px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
@@ -259,7 +261,7 @@ function flush(a,b,c,d){G.g.putImageData(G.img,0,0,a,b,c-a+1,d-b+1);Licht.neu(a,
 function shadeReg(r){for(let j=G.st[r];j<G.st[r+1];j++)shade(G.px[j])}
 const flushReg=r=>flush(...G.box.subarray(r*4,r*4+4));
 function shadeCol(c){let a=G.W,b=G.H,x=0,y=0;for(let r=0;r<G.n;r++)if(G.col[r]===c&&!G.done[r]){shadeReg(r);const q=r*4;a=Math.min(a,G.box[q]);b=Math.min(b,G.box[q+1]);x=Math.max(x,G.box[q+2]);y=Math.max(y,G.box[q+3])}if(x>=a)flush(a,b,x,y)}
-const FASSUNG=1; // zaehlt werkzeug/spiel.py hoch
+const FASSUNG=2; // zaehlt werkzeug/spiel.py hoch
 const nativ=n=>self.webkit?.messageHandlers?.[n]; // nur in der iPhone-App vorhanden
 /* ---------- Licht: Glitzer, der auf Bewegung reagiert ----------
    Jedes Koernchen ist ein winziger Spiegel mit eigener Neigung. Es blitzt nur auf, wenn das Licht genau passt.
