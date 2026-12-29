@@ -253,7 +253,6 @@ function shade(p){const o=G,c=o.ix[p],r=o.reg[p];let R,Gr,B,x=p%o.W,y=p/o.W|0;
   if(o.on[p]){const q=o.rgb[c];if(steine&&(o.cells||!Licht.da)){let h;if(o.cells){const Z=o.cells.cs,yy=y/Z|0,cx=x/Z|0,z=ZF[cx*73+yy*151&4095];h=Math.min(.97,schliff(Z)[(z&7)*Z*Z+(y-yy*Z)*Z+x-cx*Z]*(.82+(z>>3&31)/90))}else {h=(staub||staubTafel())[(y&511)<<9|(x&511)];if(h<0)h*=1.2-lum(q)/255*.95} // helle Flaechen nicht grau sprenkeln
       if(h>0){R=q[0]+(255-q[0])*h;Gr=q[1]+(255-q[1])*h;B=q[2]+(255-q[2])*h}else{R=q[0]*(1+h);Gr=q[1]*(1+h);B=q[2]*(1+h)}}
     else{const f=1+GR[(y&511)<<9|(x&511)];R=Math.min(255,q[0]*f);Gr=Math.min(255,q[1]*f);B=Math.min(255,q[2]*f)};}
-  else if(o.bad[r]){R=138;Gr=133;B=136}
   else if(c===o.sel){const v=o.cells?1:((x>>4)+(y>>4))&1;R=v?186:214;Gr=v?194:220;B=v?214:233}else R=Gr=B=255;
   const l=o.done[r]?0:o.line[p]/255;if(l){R+=(70-R)*l;Gr+=(74-Gr)*l;B+=(98-B)*l}
   o.u[p]=0xff000000|B<<16|Gr<<8|R}
@@ -261,7 +260,7 @@ function flush(a,b,c,d){G.g.putImageData(G.img,0,0,a,b,c-a+1,d-b+1);Licht.neu(a,
 function shadeReg(r){for(let j=G.st[r];j<G.st[r+1];j++)shade(G.px[j])}
 const flushReg=r=>flush(...G.box.subarray(r*4,r*4+4));
 function shadeCol(c){let a=G.W,b=G.H,x=0,y=0;for(let r=0;r<G.n;r++)if(G.col[r]===c&&!G.done[r]){shadeReg(r);const q=r*4;a=Math.min(a,G.box[q]);b=Math.min(b,G.box[q+1]);x=Math.max(x,G.box[q+2]);y=Math.max(y,G.box[q+3])}if(x>=a)flush(a,b,x,y)}
-const FASSUNG=2; // zaehlt werkzeug/spiel.py hoch
+const FASSUNG=3; // zaehlt werkzeug/spiel.py hoch
 const nativ=n=>self.webkit?.messageHandlers?.[n]; // nur in der iPhone-App vorhanden
 /* ---------- Licht: Glitzer, der auf Bewegung reagiert ----------
    Jedes Koernchen ist ein winziger Spiegel mit eigener Neigung. Es blitzt nur auf, wenn das Licht genau passt.
@@ -318,7 +317,7 @@ function render(t){raf=0;if(!G)return Licht.zeichne();Licht.zeichne();ctx.setTra
   if(G.oa>0&&G.orig){ctx.globalAlpha=G.oa;ctx.drawImage(G.orig,x,y,G.W*s,G.H*s);ctx.globalAlpha=1}
   if(!replaying&&!G.oz){ctx.textAlign='center';ctx.textBaseline='middle';
     for(let i=0;i<G.n;i++){if(G.done[i])continue;const f=Math.min(26,G.nr[i]*s*1.15);if(f<6.5)continue;const X=x+G.nx[i]*s,Y=y+G.ny[i]*s;if(X<-20||Y<-20||X>vw+20||Y>vh+20)continue;
-      const on=G.col[i]===G.sel;ctx.font=(on?'800 ':'600 ')+f.toFixed(1)+'px Nunito,system-ui,sans-serif';ctx.fillStyle=G.bad[i]?'#fff':on?'#10142e':'#5b6078';ctx.fillText(G.col[i]+1,X,Y+f*.05)}}
+      const on=G.col[i]===G.sel;ctx.font=(on?'800 ':'600 ')+f.toFixed(1)+'px Nunito,system-ui,sans-serif';ctx.fillStyle=on?'#10142e':'#5b6078';ctx.fillText(G.col[i]+1,X,Y+f*.05)}}
   if(pulse){const k=(performance.now()-pulse.t)/1400;if(k>1)pulse=null;else{ctx.strokeStyle='#ffb300';ctx.lineWidth=5;ctx.globalAlpha=1-k;ctx.beginPath();ctx.arc(x+pulse.x*s,y+pulse.y*s,16+70*(1-Math.abs(1-k*3%1.0001)),0,7);ctx.stroke();ctx.globalAlpha=1;need()}}}
 function measure(){const r=$('stage').getBoundingClientRect();if(!r.width)return;const first=!vw||!G||G.fit;vw=r.width;vh=r.height;dpr=Math.min(3,devicePixelRatio||1);cv.width=Math.round(vw*dpr);cv.height=Math.round(vh*dpr);if(first)fit();else clamp();need()}
 const fitS=()=>Math.min((vw-16)/G.W,(vh-16)/G.H);
@@ -333,9 +332,9 @@ new ResizeObserver(measure).observe($('stage'));
 let owed=false;function buzz(ms){if(nativ('vibration'))nativ('vibration').postMessage(ms);else if(navigator.vibrate)navigator.vibrate(ms);else owed=true}
 $('hap').addEventListener('click',e=>{if(e.target===$('hsw')){e.stopPropagation();return}if(!owed)e.preventDefault();owed=false});
 $('hsw').addEventListener('change',()=>$('hsw').blur());
-/* ---------- Falsches Feld kurz dunkelgrau ---------- */
-function unmark(o,r){if(!o.bad[r])return;clearTimeout(o.bad[r]);delete o.bad[r];if(G===o&&!replaying){shadeReg(r);flushReg(r)}}
-function mark(r){const o=G,had=o.bad[r];clearTimeout(had);o.bad[r]=setTimeout(()=>unmark(o,r),1100);if(!had){shadeReg(r);flushReg(r)}}
+/* ---------- Falsches Feld: nur Vibration, keine Einfaerbung. bad merkt sich kurz, wo schon vibriert wurde ---------- */
+function unmark(o,r){if(!o.bad[r])return;clearTimeout(o.bad[r]);delete o.bad[r]}
+function mark(r){const o=G;clearTimeout(o.bad[r]);o.bad[r]=setTimeout(()=>unmark(o,r),1100)}
 /* ---------- Malen ---------- */
 let stroke=null;
 function begin(){stroke={px:[],regs:[],hit:false}}
@@ -386,7 +385,7 @@ function up(e){if(!P.delete(e.pointerId))return;clearTimeout(halten);if(!act)ret
   const other=r>=0&&!G.done[r]&&G.col[r]!==G.sel,selVor=G.sel;
   if(a.k==='paint'){const ok=end();if(!ok&&other&&!tap)toast(`Hier kommt die ${G.col[r]+1} hin. Lange drücken wählt die Farbe.`)}
   else if(tap&&!other&&r>=0&&!G.done[r]&&tool==='fill'){begin();flood(r);end()}
-  // Doppeltippen auf dasselbe Feld malt die ganze Flaeche aus; ein falsches Feld wird nur kurz dunkelgrau
+  // Doppeltippen auf dasselbe Feld malt die ganze Flaeche aus; bei einem falschen Feld vibriert es nur
   if(!tap||r<0||tool==='move'){lastTap=null;return}
   if(other){lastTap=null;mark(r);buzz(40);return}
   const now=performance.now(),l=lastTap;lastTap={r,t:now,q:a.q0,sel:selVor};
