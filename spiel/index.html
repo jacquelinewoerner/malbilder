@@ -70,7 +70,7 @@ h1,h2{font-weight:800;line-height:1.1;margin:0}#home h1{font-family:'Dancing Scr
 <div class="wrap" id="neuRow"><p id="neu" role="status" hidden></p></div>
 <div class="wrap" id="cats"></div>
 <div class="wrap" id="cards"></div>
-<footer class="wrap">Deine Bilder und Fotos bleiben auf diesem Gerät. Der Fortschritt wird beim Malen automatisch gespeichert.<span id="quelle" hidden> Fotos: Unsplash über Wikimedia Commons (CC0). Gemälde und Modezeichnungen: gemeinfrei, über Wikimedia Commons. <span id="fassungText"></span></span></footer>
+<footer class="wrap">Deine Bilder und Fotos bleiben auf diesem Gerät. Der Fortschritt wird beim Malen automatisch gespeichert.<span id="quelle" hidden> Fotos: Unsplash über Wikimedia Commons (CC0). Gemälde, Modezeichnungen und Bilderbücher: gemeinfrei, über Wikimedia Commons. Comic „Pepper&amp;Carrot“: David Revoy, www.peppercarrot.com, CC BY 4.0, als Malbild umgerechnet. <span id="fassungText"></span></span></footer>
 <nav id="nav" aria-label="Bereiche"><button data-t="neu"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>Entdecken</span></button><button data-t="arbeit"><svg viewBox="0 0 24 24"><path d="M4 20l1-5L16 4l4 4L9 19zM14 6l4 4"/></svg><span>In Arbeit</span><i></i></button><button data-t="fertig"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5.5-6.5"/></svg><span>Fertig</span><i></i></button></nav>
 <div id="wahl" hidden><button class="btn quiet" id="wAb">Abbrechen</button><button class="btn quiet" id="wAlle">Alle</button><button class="btn" id="wZurueck">Zurücksetzen</button></div>
 </main>
@@ -244,7 +244,7 @@ function build(id){
   for(let y=H-2;y>0;y--)for(let x=W-2;x>0;x--){const p=y*W+x;if(D[p])D[p]=Math.min(D[p],D[p+1]+3,D[p+W]+3,D[p+W+1]+4,D[p+W-1]+4)}
   for(let i=0;i<n;i++){let m=-1,q=0;for(let j=k.st[i];j<k.st[i+1];j++)if(D[k.px[j]]>m){m=D[k.px[j]];q=k.px[j]}nx[i]=q%W+.5;ny[i]=(q/W|0)+.5;nr[i]=Math.max(3,m/3)}}
   const cnv=document.createElement('canvas');cnv.width=W;cnv.height=H;const g=cnv.getContext('2d',{willReadFrequently:true}),img=g.createImageData(W,H);
-  const o={id,cells,W,H,ix,pal,rgb:pal.map(rgb),...k,col,box,line,nx,ny,nr,cnv,g,img,u:new Uint32Array(img.data.buffer),on:new Uint8Array(N),cnt:new Int32Array(n),done:new Uint8Array(n),order:[],undo:[],bad:{},sel:0,tot:pal.map(()=>0),got:pal.map(()=>0)};
+  const o={id,cells,W,H,ix,pal,rgb:pal.map(rgb),...k,col,box,line,nx,ny,nr,cnv,g,img,u:new Uint32Array(img.data.buffer),on:new Uint8Array(N),cnt:new Int32Array(n),done:new Uint8Array(n),order:[],undo:[],bad:{},sel:0,tot:pal.map(()=>0),got:pal.map(()=>0),grau:art?null:Uint8Array.from(pal,f=>146+lum(rgb(f))*.41)};
   for(let i=0;i<n;i++)o.tot[col[i]]+=k.st[i+1]-k.st[i];
   const s=mem.prog[id];if(s&&s.n===N){for(let p=0;p<N;p++)if(s.bits[p>>3]>>(p&7)&1){o.on[p]=1;o.cnt[k.reg[p]]++;o.got[ix[p]]++}
     for(let i=0;i<n;i++)if(o.cnt[i]===k.st[i+1]-k.st[i])o.done[i]=1;o.order=(s.order||[]).filter(i=>i<n&&o.done[i]);const has=new Set(o.order);for(let i=0;i<n;i++)if(o.done[i]&&!has.has(i))o.order.push(i);o.sel=s.sel||0}
@@ -252,7 +252,8 @@ function build(id){
 function shade(p){const o=G,c=o.ix[p],r=o.reg[p];let R,Gr,B,x=p%o.W,y=p/o.W|0;
   if(o.on[p]){const q=o.rgb[c];if(steine&&(o.cells||!Licht.da)){let h;if(o.cells){const Z=o.cells.cs,yy=y/Z|0,cx=x/Z|0,z=ZF[cx*73+yy*151&4095];h=Math.min(.97,schliff(Z)[(z&7)*Z*Z+(y-yy*Z)*Z+x-cx*Z]*(.82+(z>>3&31)/90))}else {h=(staub||staubTafel())[(y&511)<<9|(x&511)];if(h<0)h*=1.2-lum(q)/255*.95} // helle Flaechen nicht grau sprenkeln
       if(h>0){R=q[0]+(255-q[0])*h;Gr=q[1]+(255-q[1])*h;B=q[2]+(255-q[2])*h}else{R=q[0]*(1+h);Gr=q[1]*(1+h);B=q[2]*(1+h)}}
-    else{const f=1+GR[(y&511)<<9|(x&511)];R=Math.min(255,q[0]*f);Gr=Math.min(255,q[1]*f);B=Math.min(255,q[2]*f)};}
+    else if(o.cells){R=q[0];Gr=q[1];B=q[2]}else{const f=1+GR[(y&511)<<9|(x&511)];R=Math.min(255,q[0]*f);Gr=Math.min(255,q[1]*f);B=Math.min(255,q[2]*f)};}
+  else if(o.grau){if(c===o.sel){R=246;Gr=150;B=184}else R=Gr=B=o.grau[c]}
   else if(c===o.sel){const v=o.cells?1:((x>>4)+(y>>4))&1;R=v?186:214;Gr=v?194:220;B=v?214:233}else R=Gr=B=255;
   const l=o.done[r]?0:o.line[p]/255;if(l){R+=(70-R)*l;Gr+=(74-Gr)*l;B+=(98-B)*l}
   o.u[p]=0xff000000|B<<16|Gr<<8|R}
@@ -260,7 +261,7 @@ function flush(a,b,c,d){G.g.putImageData(G.img,0,0,a,b,c-a+1,d-b+1);Licht.neu(a,
 function shadeReg(r){for(let j=G.st[r];j<G.st[r+1];j++)shade(G.px[j])}
 const flushReg=r=>flush(...G.box.subarray(r*4,r*4+4));
 function shadeCol(c){let a=G.W,b=G.H,x=0,y=0;for(let r=0;r<G.n;r++)if(G.col[r]===c&&!G.done[r]){shadeReg(r);const q=r*4;a=Math.min(a,G.box[q]);b=Math.min(b,G.box[q+1]);x=Math.max(x,G.box[q+2]);y=Math.max(y,G.box[q+3])}if(x>=a)flush(a,b,x,y)}
-const FASSUNG=3; // zaehlt werkzeug/spiel.py hoch
+const FASSUNG=4; // zaehlt werkzeug/spiel.py hoch
 const nativ=n=>self.webkit?.messageHandlers?.[n]; // nur in der iPhone-App vorhanden
 /* ---------- Licht: Glitzer, der auf Bewegung reagiert ----------
    Jedes Koernchen ist ein winziger Spiegel mit eigener Neigung. Es blitzt nur auf, wenn das Licht genau passt.
@@ -317,7 +318,7 @@ function render(t){raf=0;if(!G)return Licht.zeichne();Licht.zeichne();ctx.setTra
   if(G.oa>0&&G.orig){ctx.globalAlpha=G.oa;ctx.drawImage(G.orig,x,y,G.W*s,G.H*s);ctx.globalAlpha=1}
   if(!replaying&&!G.oz){ctx.textAlign='center';ctx.textBaseline='middle';
     for(let i=0;i<G.n;i++){if(G.done[i])continue;const f=Math.min(26,G.nr[i]*s*1.15);if(f<6.5)continue;const X=x+G.nx[i]*s,Y=y+G.ny[i]*s;if(X<-20||Y<-20||X>vw+20||Y>vh+20)continue;
-      const on=G.col[i]===G.sel;ctx.font=(on?'800 ':'600 ')+f.toFixed(1)+'px Nunito,system-ui,sans-serif';ctx.fillStyle=on?'#10142e':'#5b6078';ctx.fillText(G.col[i]+1,X,Y+f*.05)}}
+      const on=G.col[i]===G.sel;ctx.font=(on?'800 ':'600 ')+f.toFixed(1)+'px Nunito,system-ui,sans-serif';ctx.fillStyle=on?'#2a0f1e':G.grau?(G.grau[G.col[i]]>176?'#4a4354':'#231d2c'):'#5b6078';ctx.fillText(G.col[i]+1,X,Y+f*.05)}}
   if(pulse){const k=(performance.now()-pulse.t)/1400;if(k>1)pulse=null;else{ctx.strokeStyle='#ffb300';ctx.lineWidth=5;ctx.globalAlpha=1-k;ctx.beginPath();ctx.arc(x+pulse.x*s,y+pulse.y*s,16+70*(1-Math.abs(1-k*3%1.0001)),0,7);ctx.stroke();ctx.globalAlpha=1;need()}}}
 function measure(){const r=$('stage').getBoundingClientRect();if(!r.width)return;const first=!vw||!G||G.fit;vw=r.width;vh=r.height;dpr=Math.min(3,devicePixelRatio||1);cv.width=Math.round(vw*dpr);cv.height=Math.round(vh*dpr);if(first)fit();else clamp();need()}
 const fitS=()=>Math.min((vw-16)/G.W,(vh-16)/G.H);
@@ -401,7 +402,7 @@ const pct=o=>{const a=o.got.reduce((x,y)=>x+y,0),n=o.W*o.H;return a===n?100:Math
 function prog(){$('pct').textContent=pct(G)+' %';$('undo').disabled=!G.undo.length;for(const b of $('pal').children){const i=+b.dataset.i;b.style.setProperty('--p',G.got[i]/G.tot[i]*100+'%');b.hidden=G.got[i]>=G.tot[i]}}
 function select(i){const old=G.sel;G.sel=i;if(old!==i)shadeCol(old);shadeCol(i);for(const b of $('pal').children){const on=+b.dataset.i===i;b.setAttribute('aria-pressed',on);if(on){const p=$('pal');p.scrollTo({left:b.offsetLeft-p.offsetLeft-p.clientWidth/2+27,top:b.offsetTop-p.offsetTop-p.clientHeight/2+27,behavior:calm?'auto':'smooth'})}}need()}
 function labels(){$('tBrush').setAttribute('aria-pressed',tool==='brush');$('tFill').setAttribute('aria-pressed',tool==='fill');$('tMove').setAttribute('aria-pressed',tool==='move');$('size').style.visibility=tool==='brush'?'':'hidden';const i=$('size').firstElementChild;i.style.width=i.style.height=[8,16,26][G?.cells?pxSize:size]+'px';i.style.borderRadius=G?.cells?'3px':'50%';$('stein').setAttribute('aria-pressed',steine);$('reset').textContent='Von vorn anfangen';$('reset').dataset.sure=''}
-$('tBrush').onclick=()=>{tool='brush';labels()};$('tFill').onclick=()=>{tool='fill';labels();toast('Tippe auf die grauen Felder.')};$('tMove').onclick=()=>{tool='move';labels()};
+$('tBrush').onclick=()=>{tool='brush';labels()};$('tFill').onclick=()=>{tool='fill';labels();toast(G?.grau?'Tippe auf die rosa Felder.':'Tippe auf die grauen Felder.')};$('tMove').onclick=()=>{tool='move';labels()};
 $('size').onclick=()=>{if(G?.cells)pxSize=(pxSize+1)%3;else size=(size+1)%3;labels()};
 $('undo').onclick=()=>{if(replaying||stroke)return;blende(G,0);const s=G.undo.pop();if(s){$('done').hidden=true;revert(s);select(G.ix[s.px[0]]);prog();saveSoon()}};
 $('find').onclick=()=>{if(replaying)return;blende(G,0);const c=toPic([vw/2,vh/2]);let m=1e18,b=-1;for(let i=0;i<G.n;i++)if(G.col[i]===G.sel&&!G.done[i]){const d=(G.nx[i]-c[0])**2+(G.ny[i]-c[1])**2;if(d<m){m=d;b=i}}if(b<0)return;
@@ -418,7 +419,7 @@ function save(){clearTimeout(sv);sv=0;const o=G;if(!o||replaying)return;const N=
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&sv)save()});addEventListener('pagehide',()=>sv&&save());
 /* ---------- Originalfoto ---------- */
 // oz = soll das Original zu sehen sein, oa = wie deckend es gerade ist
-const bez=o=>/gemaelde|mode/.test(mem.photo[stamm(o.id)]?.art)?'Original':'Originalfoto';
+const bez=o=>{const p=mem.photo[stamm(o.id)];return/gemaelde|mode|comic/.test(p?.art)&&!p.echt?'Original':'Originalfoto'};
 function origKnopf(o){for(const i of['orig','orig2'])$(i).setAttribute('aria-pressed',!!o.oz);$('orig').setAttribute('aria-label',o.oz?'Weiter malen':bez(o)+' zeigen');$('orig2').textContent=o.oz?'Gemaltes Bild':bez(o)}
 function blende(o,z,ms=260){if(!o||!z&&!o.oz&&!o.oa)return Promise.resolve();o.oz=z;origKnopf(o);if(calm)ms=0;const a=o.oa||0,t0=performance.now(),nr=o.bn=(o.bn||0)+1;
   return new Promise(ok=>{const f=()=>{if(G!==o||o.bn!==nr)return ok();const k=ms?Math.min(1,(performance.now()-t0)/ms):1;o.oa=a+(z-a)*k*k*(3-2*k);need();k<1?requestAnimationFrame(f):ok()};f()})}
@@ -516,18 +517,19 @@ function mappe(l){const w=$('cards'),fertig=tab==='fertig';w.textContent='';
     b.dataset.id=s.id;if(wahl){b.setAttribute('aria-pressed',wahl.has(s.id));const h=document.createElement('span');h.className='haken';h.innerHTML='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';b.append(h);b.onclick=()=>{const an=!wahl.has(s.id);wahl[an?'add':'delete'](s.id);b.setAttribute('aria-pressed',an);wahlZeigen()}}else b.onclick=()=>open(s.id);cell.append(b,a);w.append(cell)}}
 /* ---------- Stil "Wie Foto": feine Kaestchen, viele abgestufte Farbtoene ---------- */
 const LINR=Float32Array.from({length:256},(_,i)=>{const v=i/255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});
-function fotoRaster(d,w,h,L=130,K=100){
+function fotoRaster(d,w,h,L=150,K=100,scharf=1){
   const f=L/Math.max(w,h),W=Math.round(w*f),H=Math.round(h*f),N=W*H,A=new Float32Array(N*3),C=new Float32Array(N*4);
   for(let y=0;y<h;y++){const a=Math.min(H-1,y*H/h|0)*W;for(let x=0;x<w;x++){const q=(a+Math.min(W-1,x*W/w|0))*4,p=(y*w+x)*4;C[q]+=LINR[d[p]];C[q+1]+=LINR[d[p+1]];C[q+2]+=LINR[d[p+2]];C[q+3]++}}
   for(let i=0;i<N;i++){const n=C[i*4+3]||1,r=C[i*4]/n,g=C[i*4+1]/n,b=C[i*4+2]/n,l=Math.cbrt(.4122*r+.5363*g+.0515*b),m=Math.cbrt(.2119*r+.6807*g+.1074*b),s=Math.cbrt(.0883*r+.2817*g+.63*b);A[i*3]=.2105*l+.7936*m-.0041*s;A[i*3+1]=(1.978*l-2.4286*m+.4506*s)*1.9;A[i*3+2]=(.0259*l+.7828*m-.8087*s)*1.9}
+  if(scharf){const B=A.slice();for(let y=0;y<H;y++)for(let x=0;x<W;x++)for(let k=0;k<3;k++){let z=0,n=0;for(let v=-1;v<2;v++)for(let u=-1;u<2;u++){const X=x+u,Y=y+v;if(X<0||Y<0||X>=W||Y>=H)continue;const g=u&&v?1:u||v?2:4;z+=B[(Y*W+X)*3+k]*g;n+=g}const i=(y*W+x)*3+k,e=B[i]-z/n;A[i]=B[i]+(k?.3*e:Math.max(-.07,Math.min(.07,.85*e)))}}
   let s=23;const rnd=()=>(s=s*16807%2147483647)/2147483647,Z=[[...A.subarray(0,3)]],D=(i,c)=>(A[i*3]-c[0])**2+(A[i*3+1]-c[1])**2+(A[i*3+2]-c[2])**2,best=new Float32Array(N).fill(1e9);
   while(Z.length<K){const c=Z[Z.length-1];let t=0;for(let i=0;i<N;i++){const e=D(i,c);if(e<best[i])best[i]=e;t+=best[i]}let q=rnd()*t,i=0;while(i<N-1&&(q-=best[i])>0)i++;Z.push([...A.subarray(i*3,i*3+3)])}
   const ix=new Uint8Array(N),zu=()=>{for(let i=0;i<N;i++){let m=1e9,b=0;for(let k=0;k<K;k++){const e=D(i,Z[k]);if(e<m){m=e;b=k}}ix[i]=b}};
   for(let t=0;t<12;t++){zu();const S=Z.map(()=>[0,0,0,0]);for(let i=0;i<N;i++){const a=S[ix[i]];a[0]+=A[i*3];a[1]+=A[i*3+1];a[2]+=A[i*3+2];a[3]++}S.forEach((a,k)=>{if(a[3])Z[k]=[a[0]/a[3],a[1]/a[3],a[2]/a[3]]})}
   zu();{const n=Z.map(()=>0);for(const i of ix)n[i]++;sparen(Z,n,K>60?.00018:.0011);K=Z.length;zu()}
   // einzelne Kaestchen, die sich kaum vom Nachbarn unterscheiden, angleichen
-  for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=y*W+x,n=[ix[i-1],ix[i+1],ix[i-W],ix[i+W]];if(n.includes(ix[i]))continue;let m=.0022,b=-1;for(const k of n){const e=D(i,Z[k]);if(e<m){m=e;b=k}}if(b>=0)ix[i]=b}
-  const R=Array.from({length:K},()=>[0,0,0,0]);for(let i=0;i<N;i++){const a=R[ix[i]],n=C[i*4+3]||1;for(let k=0;k<3;k++)a[k]+=C[i*4+k]/n;a[3]++}
+  for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=y*W+x,n=[ix[i-1],ix[i+1],ix[i-W],ix[i+W]];if(n.includes(ix[i]))continue;let m=.0009,b=-1;for(const k of n){const e=D(i,Z[k]);if(e<m){m=e;b=k}}if(b>=0)ix[i]=b}
+  const R=Array.from({length:K},()=>[0,0,0,0]);for(let i=0;i<N;i++){const a=R[ix[i]],L=A[i*3],p=A[i*3+1]/1.9,q=A[i*3+2]/1.9,l=(L+.3963*p+.2158*q)**3,m=(L-.1056*p-.0639*q)**3,z=(L-.0895*p-1.2915*q)**3;a[0]+=Math.max(0,4.0767*l-3.3077*m+.231*z);a[1]+=Math.max(0,-1.2684*l+2.6098*m-.3413*z);a[2]+=Math.max(0,-.0042*l-.7034*m+1.7076*z);a[3]++}
   const srgb=v=>Math.max(0,Math.min(255,Math.round(255*(v<=.0031308?v*12.92:1.055*v**(1/2.4)-.055)))),use=R.map((a,i)=>({i,n:a[3],c:a.slice(0,3).map(v=>srgb(v/(a[3]||1)))})).filter(a=>a.n).sort((a,b)=>lum(b.c)-lum(a.c)),map=[];
   const pal=use.map((u,k)=>{map[u.i]=k;const g=lum(u.c);return'#'+u.c.map(v=>Math.max(0,Math.min(255,Math.round(g+(v-g)*1.08))).toString(16).padStart(2,'0')).join('')});for(let i=0;i<N;i++)ix[i]=map[ix[i]];
   return{w:W,h:H,ix,pal,foto:1}}
@@ -539,16 +541,19 @@ const THEMEN=[['cake','Kuchen','essen'],['shoes','Schuhe','mode'],['coffee','Kaf
 const GEMAELDE=[['intitle:fruit still life painting','Obststillleben','essen'],['intitle:flowers vase painting','Blumenstrauß','orte'],['garden painting impressionism','Im Garten','orte'],['intitle:cake still life','Kuchenstillleben','essen'],['intitle:roses painting canvas','Rosen','orte'],['intitle:seascape painting','Am Meer','orte'],['intitle:cat painting canvas','Katze','tiere'],['intitle:breakfast still life painting','Frühstück','essen'],['landscape painting impressionism','Landschaft','orte'],['intitle:apples still life painting','Äpfel','essen'],
  ['intitle:winter landscape painting','Winterlandschaft','orte'],['intitle:lemons still life painting','Zitronen','essen'],['intitle:harbor painting canvas','Hafen','orte'],['intitle:grapes still life painting','Trauben','essen'],['intitle:parrot painting canvas','Papagei','tiere'],['intitle:tulips painting','Tulpen','orte'],['intitle:strawberries still life','Erdbeeren','essen'],['intitle:river painting impressionism','Am Fluss','orte'],['intitle:peaches still life painting','Pfirsiche','essen'],['intitle:dog painting canvas','Hund','tiere']];
 const MODEBILDER=[['Gazette du Bon Ton','Pariser Mode'],['intitle:fashion intitle:plate evening dress','Abendkleid'],['Journal des Dames et des Modes 1913','Dame in Paris'],['fashion plate ball gown','Ballkleid'],['fashion plate 1912','Mode um 1912'],['fashion plate walking dress','Ausgehkleid'],['Journal des Dames et des Modes chapeau','Dame mit Hut'],['fashion plate 1860s crinoline','Reifrock'],['La Mode illustrée','Mode aus Paris'],['fashion plate summer dress','Sommerkleid'],['fashion plate manteau','Mantel'],['fashion plate 1920s','Zwanzigerjahre']].map(t=>[...t,'mode']);
-const themen=a=>a==='gemaelde'?GEMAELDE:a==='mode'?MODEBILDER:THEMEN;
+// Gezeichnetes: der freie Webcomic Pepper&Carrot (CC BY, Namensnennung) und klassische Bilderbuecher (gemeinfrei)
+const PC='Pepper & Carrot (David Revoy)',COMICS=[['"by-David-Revoy" pepper',PC,'comic',1],['Beatrix Potter illustration','Tiergeschichte','tiere'],['"Pepper&Carrot" creature',PC,'tiere',1],['"Carl Larsson" watercolor','Gemalt von Carl Larsson','comic'],['"Pepper&Carrot" cottage OR coffee OR cauldron OR pumpkinstars OR dusk OR broom',PC,'comic',1],['intitle:Mucha "The Months"','Jugendstil von Mucha','mode'],['"by-David-Revoy" carrot',PC,'comic',1],['"Walter Crane" illustration "Frog Prince"','Der Froschkönig','comic'],['"Pepper&Carrot" David Revoy artwork',PC,'comic',1],['intitle:"Ivan Bilibin"','Märchenbild','comic'],['"by-David-Revoy" witch OR magic OR flying',PC,'comic',1]];
+const NICHT_COMIC=/screenshot|signing|october ink|toki|logo|\bgfx\b|episode|title page|panel|shaving|inkscape|capitole|creature (spid|argiope|spider)|head-piece|tailpiece|headpiece|galleriet|autoportrait|self.?portrait|\.gif$|manual|\btext\b|photo|portrait of (ivan|b)|by b\. kustodiev|during|festival|session|sketch|letter|framed|bust|stamp|unknown|cover|calendar|\bjob\b|justice|yakovlevich|sxiv|kustodiev|nude|\bbw\b/i;
+const themen=a=>a==='comic'?COMICS:a==='gemaelde'?GEMAELDE:a==='mode'?MODEBILDER:THEMEN;
 const NICHT_KUNST=/\bbw\b|nude|naked|venus|bath|skull|vanitas|\bdead\b|death|hunt|\bgame\b|hare|plucked|crucif|martyr|battle|\bwar\b|verso|frame|chart|cover|pattern|corset|lingerie|casanova|monogram|sketch|\bstudy\b|torquat|stereo|photograph/i;
 const NICHT=/smok|cigar|nude|naked|lingerie|bikini|gun|blood|dead|monochrome|black.and.white|portrait|\b(19|20)\d\d\b/i;
 // Stufen beim Nachladen: Kaestchen auf der langen Seite, Farben, Farben und Feinheit der Felder
-const STUFEN={einfach:['Einfach',44,12,12,3],mittel:['Mittel',80,24,24,0],foto:['Wie Foto',130,100,100,2]};
+const STUFEN={einfach:['Einfach',44,12,12,3],mittel:['Mittel',88,40,32,0],foto:['Wie Foto',150,100,100,2]};
 let laedt=false,stufe='foto';try{const v=localStorage.getItem('mzn-stufe');if(STUFEN[v])stufe=v}catch{}
-// Comics haben glatte Flaechen und Umrisse: weniger Farben, dafuer kaum weichzeichnen
+// Nur noch fuer frueher angefangene Comic-Bilder aus Fotos (echt = Foto dazu). Sie haben glatte Flaechen und Umrisse: weniger Farben, dafuer kaum weichzeichnen
 const STUFEN_COMIC={einfach:['Einfach',56,12,12,0],mittel:['Mittel',88,26,26,0],foto:['Wie Foto',130,48,48,1]};
-const stufeFuer=(o,st)=>(o?.art==='comic'?STUFEN_COMIC:STUFEN)[st];
-const ARTEN={foto:['Fotos','Echte Fotos'],gemaelde:['Gemälde','Gemälde'],mode:['Modebilder','Modezeichnungen'],comic:['Comics','Comic-Look']};
+const stufeFuer=(o,st)=>(o?.echt?STUFEN_COMIC:STUFEN)[st];
+const ARTEN={foto:['Fotos','Echte Fotos'],gemaelde:['Gemälde','Gemälde'],mode:['Modebilder','Modezeichnungen'],comic:['Comics','Comics und Zeichnungen']};
 let art='foto';try{const v=localStorage.getItem('mzn-art');if(ARTEN[v])art=v}catch{}
 const mehrText=()=>`10 neue ${ARTEN[art][0]} laden`;
 $('art').onclick=e=>{const v=e.target.dataset.a;if(v&&v!==art&&!laedt){art=v;merk('mzn-art',v);stufenZeigen();cards()}};
@@ -559,9 +564,9 @@ $('stufe').onclick=e=>{const v=e.target.dataset.s;if(v&&v!==stufe){stufe=v;merk(
 const RG=['einfach','mittel','foto'];
 const inStufe=(o,st)=>{const e=o.st||'foto';return st===e||!o.src&&RG.indexOf(st)>RG.indexOf(e)?o.id:o.id+'~'+st};
 const fassung=id=>{const[a,st]=id.split('~');return st?mem.photo[a]?.v?.[st]:mem.photo[a]};
-const FARBSTAND=100,stufeVon=id=>base(id).split('~')[1]||mem.photo[stamm(id)]?.st||'foto';
+const FARBSTAND=150,stufeVon=id=>base(id).split('~')[1]||mem.photo[stamm(id)]?.st||'foto';
 // alt = "Wie Foto" mit weniger Farben gerechnet und noch nicht angefangen
-const alt=id=>{const o=mem.photo[stamm(id)],v=fassung(base(id));return!!(o?.auto&&v&&stufeVon(id)==='foto'&&(id.endsWith(PX)?v.kp:v.kf)!==FARBSTAND&&stand(mem.prog[id])==='neu')};
+const alt=id=>{const o=mem.photo[stamm(id)],v=fassung(base(id));return!!(o?.auto&&v&&(id.endsWith(PX)?v.kp:v.kf)!==FARBSTAND&&stand(mem.prog[id])==='neu')};
 const fertigeStufe=id=>{const v=fassung(base(id));return!!v&&(id.endsWith(PX)?!!v.foto:!!v.feld)&&!(alt(id)&&mem.photo[stamm(id)].src)};
 const angefangen=id=>Object.values(mem.prog).some(s=>stamm(s.id)===id&&stand(s)!=='neu');
 async function quelle(o){const c=document.createElement('canvas');let b;
@@ -571,56 +576,64 @@ async function bereit(id,oeffnen){const b=base(id),[a,ex]=b.split('~'),o=mem.pho
   if(oeffnen&&alt(id)&&!o.src&&NACHSCHUB)await Promise.race([originalHolen(o).catch(()=>{}),new Promise(r=>setTimeout(r,6000))]);
   if(!ex&&!o.auto||fertigeStufe(id))return true;const S=stufeFuer(o,stufeVon(id));if(!S)return false;if(!ex&&!o.src)return true;
   const q=await quelle(o),px=id.endsWith(PX);if(mem.photo[a]!==o)return false;if(fertigeStufe(id))return true;
-  const v=ex?((o.v??={})[ex]??={}):o;if(px){Object.assign(v,rasterFuer(o.art,S,q,q[3]));v.kp=FARBSTAND}else{v.feld=felderFuer(o.art,S,q,q[3]);v.kf=FARBSTAND}if(oeffnen)delete thumbs[id];await put('photo',o);return true}
+  const v=ex?((o.v??={})[ex]??={}):o;if(px){Object.assign(v,rasterFuer(o.echt?'tinte':o.art,S,q,q[3]));v.kp=FARBSTAND}else{v.feld=felderFuer(o.echt?'tinte':o.art,S,q,q[3]);v.kf=FARBSTAND}if(oeffnen)delete thumbs[id];await put('photo',o);return true}
 const merk=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch{return null}};
 // In der App laeuft der Abruf ueber das iPhone selbst (malen://spiel/netz), sonst direkt
 async function hol(u){if(nativ('vibration'))try{const r=await fetch('/netz?u='+encodeURIComponent(u));if(r.status)return r}catch{}return fetch(u)}
 async function geduldig(u,was){for(let v=0;;v++){const r=await hol(u);if(r.ok)return r;if((r.status===429||r.status>=500)&&v<2){melde('Kurze Pause, der Fotodienst ist ausgelastet …');await new Promise(f=>setTimeout(f,PAUSE*(v+1)));continue}throw Error(was+' '+r.status)}}
 let PAUSE=15000;const vorrat={};
-async function suche(n,a){const L=themen(a),[q]=L[n%L.length],foto=L===THEMEN;if(vorrat[q])return vorrat[q];const u='https://commons.wikimedia.org/w/api.php?'+new URLSearchParams({action:'query',format:'json',origin:'*',generator:'search',gsrnamespace:'6',gsrlimit:'50',gsrsearch:`${foto?'unsplash ':''}${q} haslicense:unrestricted filetype:bitmap`,prop:'imageinfo',iiprop:'url|size|extmetadata',iiextmetadatafilter:'LicenseShortName',iiurlwidth:'960'});
-  return vorrat[q]=Object.values((await(await geduldig(u,'Suche')).json()).query?.pages||{}).filter(p=>{const i=p.imageinfo?.[0];return i&&(foto?/unsplash/i.test(p.title)&&!NICHT.test(p.title.replace(/\(unsplash.*/i,'')):!NICHT_KUNST.test(p.title))&&i.width>=(foto?900:700)&&i.width/i.height>(foto?.55:.5)&&i.width/i.height<1.9&&/^(cc0|public domain)/i.test(i.extmetadata?.LicenseShortName?.value||'')&&/^https:\/\/[a-z]+\.wikimedia\.org\//.test(i.thumburl||'')}).sort((a,b)=>a.index-b.index)}
+async function suche(n,a){const L=themen(a),[q,,,by]=L[n%L.length],foto=L===THEMEN,com=L===COMICS;if(vorrat[q])return vorrat[q];const u='https://commons.wikimedia.org/w/api.php?'+new URLSearchParams({action:'query',format:'json',origin:'*',generator:'search',gsrnamespace:'6',gsrlimit:'50',gsrsearch:`${foto?'unsplash ':''}${q} ${by?'':'haslicense:unrestricted '}filetype:bitmap`,prop:'imageinfo',iiprop:'url|size|extmetadata',iiextmetadatafilter:'LicenseShortName|Artist',iiurlwidth:'1280'});
+  return vorrat[q]=Object.values((await(await geduldig(u,'Suche')).json()).query?.pages||{}).filter(p=>{const i=p.imageinfo?.[0];return i&&(foto?/unsplash/i.test(p.title)&&!NICHT.test(p.title.replace(/\(unsplash.*/i,'')):com?!NICHT_COMIC.test(p.title):!NICHT_KUNST.test(p.title))&&i.width>=(foto?900:com?480:700)&&i.width/i.height>(foto?.55:.5)&&i.width/i.height<1.9&&(by?/^cc by \d/i:/^(cc0|public domain)/i).test(i.extmetadata?.LicenseShortName?.value||'')&&(!by||/revoy/i.test(i.extmetadata?.Artist?.value||''))&&/^https:\/\/[a-z]+\.wikimedia\.org\//.test(i.thumburl||'')}).sort((a,b)=>a.index-b.index)}
 async function alsBild(b){const blob=await b.blob();try{return await createImageBitmap(blob)}catch{const i=new Image;i.src=URL.createObjectURL(blob);await i.decode();return i}}
 function zuschnitt(bild,L,ganz){let w=bild.width,h=bild.height,sx=0,sy=0;const v=w/h;if(ganz);else if(v>1.34){const z=Math.round(h*1.34);sx=(w-z)>>1;w=z}else if(v<.75){const z=Math.round(w/.75);sy=(h-z)>>1;h=z}
-  const f=L/Math.max(w,h),c=document.createElement('canvas');c.width=Math.round(w*f);c.height=Math.round(h*f);const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';g.drawImage(bild,sx,sy,w,h,0,0,c.width,c.height);return c}
+  const f=L/Math.max(w,h),c=document.createElement('canvas');c.width=Math.round(w*f);c.height=Math.round(h*f);const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(bild,sx,sy,w,h,0,0,c.width,c.height);return c}
+// Sucht den Ausschnitt mit dem Motiv: scharfe Kanten und Farben, die sich vom Rand abheben
+function motiv(bild,kopf){const w=bild.width,h=bild.height,f=132/Math.max(w,h),W=Math.round(w*f),H=Math.round(h*f),c=document.createElement('canvas');c.width=W*2;c.height=H*2;const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';g.drawImage(bild,0,0,W*2,H*2);const d=g.getImageData(0,0,W*2,H*2).data;
+  const K=new Float32Array(W*H),F=[new Float32Array(W*H),new Float32Array(W*H),new Float32Array(W*H)],at=(x,y,k)=>d[(Math.min(H*2-1,y)*W*2+Math.min(W*2-1,x))*4+k];
+  for(let y=0;y<H*2;y++)for(let x=0;x<W*2;x++){const p=(y>>1)*W+(x>>1);let e=0;for(let k=0;k<3;k++){const v=at(x,y,k);F[k][p]+=v/4;e+=Math.abs(v-at(x+1,y,k))+Math.abs(v-at(x,y+1,k))}K[p]+=Math.min(140,e)/4}
+  const rand=[0,0,0];let n=0;for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(x<W*.07||y<H*.07||x>W*.93||y>H*.93){n++;for(let k=0;k<3;k++)rand[k]+=F[k][y*W+x]}
+  let S=new Float32Array(W*H);for(let i=0;i<S.length;i++){const e=Math.hypot(F[0][i]-rand[0]/n,F[1][i]-rand[1]/n,F[2][i]-rand[2]/n),m=Math.max(F[0][i],F[1][i],F[2][i]),s=m-Math.min(F[0][i],F[1][i],F[2][i]);S[i]=K[i]*1.1+Math.min(150,e)*.55+s*.12}
+  for(let t=0;t<3;t++){const M=S.slice();for(let y=0;y<H;y++)for(let x=0;x<W;x++){let a=0,b=0;for(let v=-2;v<=2;v++)for(let u=-2;u<=2;u++){const X=x+u,Y=y+v;if(X<0||Y<0||X>=W||Y>=H)continue;a+=S[Y*W+X];b++}M[y*W+x]=a/b}S=M}
+  const o=[...S].sort((a,b)=>a-b),tief=o[S.length*.45|0];let ges=0;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x,m=1-.35*Math.min(1,Math.hypot((x/W-.5)*2,(y/H-.5)*2)/1.2);S[i]=Math.max(0,S[i]-tief)*m;ges+=S[i]}
+  const I=new Float64Array((W+1)*(H+1));for(let y=0;y<H;y++){let z=0;for(let x=0;x<W;x++){z+=S[y*W+x];I[(y+1)*(W+1)+x+1]=I[y*(W+1)+x+1]+z}}const sum=(x,y,a,b)=>I[(y+b)*(W+1)+x+a]-I[y*(W+1)+x+a]-I[(y+b)*(W+1)+x]+I[y*(W+1)+x];
+  let best=-1,R=[0,0,W,H];for(const v of[1,1.2,1.33,.83,.75])for(const z of[1,.9,.8,.7,.62,.55,.48]){let a=Math.min(W,H*v)*z|0,b=Math.min(H,a/v)|0;if(Math.min(a,b)/f<380||kopf&&z<.8)continue;for(let y=0;y<=(kopf?Math.min(H-b,H*.04):H-b);y+=2)for(let x=0;x<=W-a;x+=2){const t=sum(x,y,a,b)/ges,q=a*b/(W*H),r=(sum(x,y,a,2)+sum(x,y+b-2,a,2)+sum(x,y,2,b)+sum(x+a-2,y,2,b))/ges,e=t*(t/q)**.95-r*.3;if(e>best){best=e;R=[x,y,a,b]}}}
+  return R.map(v=>v/f)}
+// Foto fuers Malen vorbereiten: Motiv heranholen, flaue Bilder kraeftiger, dunkle heller
+// Bei Menschen und Tieren bleibt der Kopf im Bild
+const mitKopf=(kat,name)=>kat==='tiere'||kat==='mode'&&!/schuh|stiefel|tasche|schmuck|ring|uhr|brille|sneaker|sandale|pumps|kosmetik|lippen|parf|nagel/i.test(name||'');
+function schoen(bild,kopf){const[x,y,a,b]=motiv(bild,kopf),f=Math.min(1,1280/Math.max(a,b)),c=document.createElement('canvas'),W=c.width=Math.round(a*f),H=c.height=Math.round(b*f),g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';g.drawImage(bild,x,y,a,b,0,0,W,H);
+  const im=g.getImageData(0,0,W,H),d=im.data,h=new Uint32Array(256),n=W*H;for(let i=0;i<d.length;i+=4)h[(d[i]*.3+d[i+1]*.59+d[i+2]*.11)|0]++;const pz=q=>{let z=0,i=0;for(;i<255&&(z+=h[i])<n*q;i++);return i};
+  const lo=Math.min(38,pz(.006)),hi=Math.max(190,pz(.994)),med=Math.max(.04,(pz(.5)-lo)/(hi-lo)),gam=med<.46?Math.max(.6,Math.log(.46)/Math.log(med)):med>.74?Math.min(1.25,Math.log(.72)/Math.log(med)):1,T=Float32Array.from({length:256},(_,i)=>{let v=Math.min(1,Math.max(0,(i-lo)/(hi-lo)))**gam;v+=.10*(v-.5)*(1-Math.abs(2*v-1))*2;return v*255});
+  for(let i=0;i<d.length;i+=4){const l=d[i]*.3+d[i+1]*.59+d[i+2]*.11,k=T[l|0]/Math.max(1,l),s=(Math.max(d[i],d[i+1],d[i+2])-Math.min(d[i],d[i+1],d[i+2]))/255,sat=1.17-.17*s,m=l*k;for(let j=0;j<3;j++)d[i+j]=m+(d[i+j]*k-m)*sat*(k>1.5?.92:1)}
+  g.putImageData(im,0,0);c.dunkel=med<.13;return c}
 const gross=(bild,ganz)=>zuschnitt(bild,Math.min(1280,Math.max(bild.width,bild.height)),ganz).toDataURL('image/jpeg',.88);
 // Fotos aus frueheren Fassungen haben noch kein Original: ueber die Seitennummer nachladen, gleicher Ausschnitt
-async function originalHolen(p,u){if(!u){const nr=p.id.slice(4),r=await hol('https://commons.wikimedia.org/w/api.php?'+new URLSearchParams({action:'query',format:'json',origin:'*',pageids:nr,prop:'imageinfo',iiprop:'url|size',iiurlwidth:'960'}));if(!r.ok)throw Error('Original '+r.status);
+async function originalHolen(p,u){if(!u){const nr=p.id.slice(4),r=await hol('https://commons.wikimedia.org/w/api.php?'+new URLSearchParams({action:'query',format:'json',origin:'*',pageids:nr,prop:'imageinfo',iiprop:'url|size',iiurlwidth:'1280'}));if(!r.ok)throw Error('Original '+r.status);
   u=(await r.json()).query?.pages?.[nr]?.imageinfo?.[0]?.thumburl}if(!/^https:\/\/[a-z]+\.wikimedia\.org\//.test(u||''))throw Error('Original fehlt');const b=await hol(u);if(!b.ok)throw Error('Original '+b.status);
   const bild=await alsBild(b);p.src=gross(bild);p.gr=1;bild.close?.();if(mem.photo[p.id]===p)await put('photo',p)}
-// Einmalig: angefangene echte Fotos in "Wie Foto" zuruecksetzen, damit alle die neuen Farben bekommen. Fertige bleiben.
-async function neueFarben(){if(merk('mzn-farben')===String(FARBSTAND))return;for(const s of Object.values(mem.prog)){const o=mem.photo[stamm(s.id)],v=o&&fassung(base(s.id));
-    if(o?.auto&&v&&stufeVon(s.id)==='foto'&&(s.id.endsWith(PX)?v.kp:v.kf)!==FARBSTAND&&stand(s)!=='fertig')await del('prog',s.id)}
-  merk('mzn-farben',String(FARBSTAND))}
+// Nicht angefangene Comic-Bilder aus Fotos entfernen, es gibt jetzt echte
+async function fotoComicsWeg(){for(const o of Object.values(mem.photo))if(o.echt&&!angefangen(o.id))await del('photo',o.id)}
+// Frueher geladene, noch nicht angefangene Fotos auf den neuen Ausschnitt bringen; Angefangenes bleibt, wie es ist
+async function verschoenern(){for(const o of Object.values(mem.photo)){if(!o.auto||o.sc||!o.src||(o.art||'foto')!=='foto')continue;while(G||opening||laedt)await new Promise(r=>setTimeout(r,1500));
+    if(angefangen(o.id)||mem.photo[o.id]!==o)continue;try{const i=new Image;i.src=o.src;await i.decode();if(G||opening||angefangen(o.id))continue;const c=schoen(i,mitKopf(o.cat,o.name));o.src=c.toDataURL('image/jpeg',.9);o.sc=1;delete o.v;o.kp=o.kf=0;await put('photo',o);for(const k in thumbs)if(stamm(k)===o.id)delete thumbs[k];if(!G&&!opening&&!$('home').hidden&&!wahl)cards()}catch(e){console.warn(e)}await new Promise(r=>setTimeout(r,60))}}
 // Fehlende Originale aller Fotos nachholen: eine Anfrage fuer bis zu 50 Fotos, dann die Bilder nacheinander
 async function originaleNachholen(){const l=Object.values(mem.photo).filter(o=>o.auto&&!o.weg&&!o.gr);if(!l.length||!NACHSCHUB)return;const zeig=()=>{if(!G&&!opening&&!$('home').hidden)cards()};
-  try{for(let i=0;i<l.length;i+=50){const teil=l.slice(i,i+50),r=await hol('https://commons.wikimedia.org/w/api.php?'+new URLSearchParams({action:'query',format:'json',origin:'*',pageids:teil.map(o=>o.id.slice(4)).join('|'),prop:'imageinfo',iiprop:'url|size',iiurlwidth:'960'}));if(!r.ok)return;const S=(await r.json()).query?.pages||{};
+  try{for(let i=0;i<l.length;i+=50){const teil=l.slice(i,i+50),r=await hol('https://commons.wikimedia.org/w/api.php?'+new URLSearchParams({action:'query',format:'json',origin:'*',pageids:teil.map(o=>o.id.slice(4)).join('|'),prop:'imageinfo',iiprop:'url|size',iiurlwidth:'1280'}));if(!r.ok)return;const S=(await r.json()).query?.pages||{};
     for(const o of teil){if(o.gr||mem.photo[o.id]!==o)continue;try{await originalHolen(o,S[o.id.slice(4)]?.imageinfo?.[0]?.thumburl);zeig()}catch(e){console.warn(e)}await new Promise(f=>setTimeout(f,250))}}}catch(e){console.warn(e)}}
 // Schwarzweisse, braunstichige oder sehr dunkle Vorlagen aussortieren
 function farbig(px){let bunt=0,hell=0,n=0;for(let i=0;i<px.length;i+=28){const m=Math.max(px[i],px[i+1],px[i+2]),k=Math.min(px[i],px[i+1],px[i+2]);if(m-k>62)bunt++;hell+=m;n++}return bunt/n>.07&&hell/n>62}
-// Comic-Look: Flaechen glaetten, Helligkeit stufen, Farben kraeftigen, dunkle Umrisse ziehen
-function comic(q){const f=Math.min(1,900/Math.max(q.width,q.height)),W=Math.round(q.width*f),H=Math.round(q.height*f),N=W*H,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';g.drawImage(q,0,0,W,H);const im=g.getImageData(0,0,W,H),d=im.data;
-  let A=new Float32Array(N*3),B=new Float32Array(N*3);for(let i=0;i<N;i++){A[i*3]=d[i*4];A[i*3+1]=d[i*4+1];A[i*3+2]=d[i*4+2]}
-  const E=new Float32Array(1024);for(let i=0;i<1024;i++)E[i]=Math.exp(-i/95); // Gewicht nach Farbabstand
-  for(let t=0;t<4;t++)for(const quer of[1,0]){const st=quer?1:W,R=5;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x,p=i*3,r=A[p],e=A[p+1],b=A[p+2],k=quer?x:y,m=quer?W:H;let u=0,v=0,w=0,z=0;for(let j=-R;j<=R;j++){if(k+j<0||k+j>=m)continue;const o=(i+j*st)*3,dr=A[o]-r,de=A[o+1]-e,db=A[o+2]-b,D=(dr*dr+de*de+db*db)/12;if(D>=1023)continue;const G=E[D|0];u+=A[o]*G;v+=A[o+1]*G;w+=A[o+2]*G;z+=G}B[p]=u/z;B[p+1]=v/z;B[p+2]=w/z}[A,B]=[B,A]}
-  const Y=new Float32Array(N);for(let i=0;i<N;i++)Y[i]=A[i*3]*.3+A[i*3+1]*.59+A[i*3+2]*.11;
-  const weich=s=>{const R=Math.ceil(s*2.5),K=[];let z=0;for(let j=-R;j<=R;j++){K.push(Math.exp(-j*j/(2*s*s)));z+=K[K.length-1]}let P=Y;for(const quer of[1,0]){const O=new Float32Array(N);for(let y=0;y<H;y++)for(let x=0;x<W;x++){let a=0;for(let j=-R;j<=R;j++){const X=quer?Math.max(0,Math.min(W-1,x+j)):x,Q=quer?y:Math.max(0,Math.min(H-1,y+j));a+=P[Q*W+X]*K[j+R]}O[y*W+x]=a/z}P=O}return P};
-  const g1=weich(1.7),g2=weich(3.4);let M=new Uint8Array(N);for(let i=0;i<N;i++)if(g1[i]-g2[i]<-2.6-g2[i]*.012)M[i]=1;
-  const k=comps(M,W,H);for(let i=0;i<k.n;i++)if(M[k.px[k.st[i]]]&&k.st[i+1]-k.st[i]<110)for(let j=k.st[i];j<k.st[i+1];j++)M[k.px[j]]=0;
-  {const D=M.slice();for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=y*W+x;if(!D[i]&&(D[i-1]||D[i+1]||D[i-W]||D[i+W]))M[i]=1}}
-  const S=8;for(let i=0;i<N;i++){let r=A[i*3],e=A[i*3+1],b=A[i*3+2];const y=Y[i]/255,ys=y+.16*(y-.5)*(1-Math.abs(2*y-1))*2,z=ys*S,fl=Math.floor(z),rest=z-fl,stufe=(fl+Math.min(1,Math.max(0,(rest-.5)*7+.5)))/S,h=(stufe*1.02+.02)*255/Math.max(1,Y[i]);r*=h;e*=h;b*=h;const m=r*.3+e*.59+b*.11,sat=1.5;
-    d[i*4]=m+(r-m)*sat;d[i*4+1]=m+(e-m)*sat;d[i*4+2]=m+(b-m)*sat;if(M[i]){d[i*4]=30;d[i*4+1]=22;d[i*4+2]=38}}
-  g.putImageData(im,0,0);return c}
 // Umrisse des Comics als eigene Farbe ueber Felder oder Kaestchen legen, damit sie beim Vereinfachen nicht verschwinden
 function mitTinte(o,q,ab){const w=o.w,h=o.h,c=document.createElement('canvas');c.width=q.naturalWidth||q.width;c.height=q.naturalHeight||q.height;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(q,0,0);const W=c.width,H=c.height,d=g.getImageData(0,0,W,H).data,T=new Float32Array(w*h),Z=new Float32Array(w*h);
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=(y*W+x)*4,p=(y*h/H|0)*w+(x*w/W|0);Z[p]++;if((d[i]-30)**2+(d[i+1]-22)**2+(d[i+2]-38)**2<1100)T[p]++}
   const pal=[],neu=o.pal.map(f=>{if(Math.max(...rgb(f))<48)return-1;pal.push(f);return pal.length-1}),t=pal.length;pal.push('#1e1626');const ix=o.ix.map((v,p)=>T[p]>Z[p]*ab||neu[v]<0?t:neu[v]);
   if(!o.foto)clean(ix,w,h,34);return{...o,ix,pal}}
-const rasterFuer=(a,S,q,px)=>{const o=fotoRaster(q[0],q[1],q[2],S[1],S[2]);return a==='comic'?mitTinte(o,px,.45):o},felderFuer=(a,S,q,px)=>{const o=feldRaster(q[0],q[1],q[2],S[3],S[4]);return a==='comic'?mitTinte(o,px,.4):o};
+const rasterFuer=(a,S,q,px)=>{const o=fotoRaster(q[0],q[1],q[2],S[1],S[2],a!=='tinte');return a==='tinte'?mitTinte(o,px,.45):o},felderFuer=(a,S,q,px)=>{const o=feldRaster(q[0],q[1],q[2],S[3],S[4]);return a==='tinte'?mitTinte(o,px,.4):o};
 async function holeFoto(n,gesehen,a){const L=themen(a),[,name,kat]=L[n%L.length],kunst=L!==THEMEN,l=(await suche(n,a)).filter(p=>!gesehen.has(p.pageid));
-  for(let v=0;v<4&&l.length;v++){const p=l.splice(Math.floor(Math.random()*Math.min(l.length,20)),1)[0];gesehen.add(p.pageid);const bild=await alsBild(await geduldig(p.imageinfo[0].thumburl,'Foto'));
-    let c=zuschnitt(bild,520,kunst),px=c.getContext('2d').getImageData(0,0,c.width,c.height).data,src=gross(bild,kunst),echt,k;if(kunst&&!farbig(px)){bild.close?.();continue}
-    if(a==='comic'){echt=src;k=comic(zuschnitt(bild,900));src=k.toDataURL('image/jpeg',.92);c=zuschnitt(k,520,1);px=c.getContext('2d').getImageData(0,0,c.width,c.height).data}bild.close?.();
-    const W=c.width,H=c.height,S=stufeFuer({art:a},stufe),o={id:'web-'+p.pageid+(a==='comic'?'c':''),at:Date.now(),auto:1,art:a,st:stufe,src,...(echt&&{echt}),gr:1,kp:FARBSTAND,kf:FARBSTAND,name,cat:kat,...rasterFuer(a,S,[px,W,H],k),feld:felderFuer(a,S,[px,W,H],k)};await put('photo',o);return o}
+  for(let v=0;v<4&&l.length;v++){const p=l.splice(Math.floor(Math.random()*Math.min(l.length,20)),1)[0];gesehen.add(p.pageid);let bild=await alsBild(await geduldig(p.imageinfo[0].thumburl,'Foto'));
+    if(!kunst){const n=schoen(bild,mitKopf(kat,name));bild.close?.();if(n.dunkel)continue;bild=n}
+    let c=zuschnitt(bild,560,kunst||1),px=c.getContext('2d').getImageData(0,0,c.width,c.height).data,src=gross(bild,1);if(kunst&&!farbig(px)){bild.close?.();continue}
+    bild.close?.();
+    const W=c.width,H=c.height,S=stufeFuer({art:a},stufe),o={id:'web-'+p.pageid,at:Date.now(),auto:1,art:a,st:stufe,src,gr:1,sc:1,kp:FARBSTAND,kf:FARBSTAND,name,cat:kat,...rasterFuer(a,S,[px,W,H]),feld:felderFuer(a,S,[px,W,H])};await put('photo',o);return o}
   return null}
 async function fotosLaden(){if(laedt||!NACHSCHUB)return;laedt=true;const k=$('mehr'),t=$('neu');let da=0,fehler=0,grund='';t.hidden=true;
   const gesehen=new Set(JSON.parse(merk('mzn-gesehen')||'[]'));const a=art,nr='mzn-thema-nr'+(a==='foto'?'':'-'+a);let n=+merk(nr)||0;
@@ -636,7 +649,7 @@ function umschalten(){if(neuDa&&!G&&!opening&&!laedt&&!wahl&&!einAuf&&!$('home')
 setInterval(umschalten,3000);
 function fassungMelden(){$('fassungText').textContent='Fassung '+FASSUNG;nativ('fassung')?.postMessage('bereit');let n;try{n=sessionStorage.getItem('mzn-neu');sessionStorage.removeItem('mzn-neu')}catch{}
   if(n&&$('neu').hidden){const t=$('neu').textContent='My happy Place ist auf dem neuesten Stand.';$('neu').hidden=false;setTimeout(()=>{if($('neu').textContent===t)$('neu').hidden=true},6000)}}
-async function fotosHeute(){if(!NACHSCHUB)return;await neueFarben();$('stufeRow').hidden=false;stufenZeigen();einZeigen();$('mehr').hidden=$('quelle').hidden=false;for(const o of Object.values(mem.photo))if(o.auto&&Date.now()-o.at>7*864e5&&!Object.keys(mem.prog).some(k=>stamm(k)===o.id))await del('photo',o.id);originaleNachholen();if(merk('mzn-foto-tag')!==tag())fotosLaden()}
+async function fotosHeute(){if(!NACHSCHUB)return;await fotoComicsWeg();$('stufeRow').hidden=false;stufenZeigen();einZeigen();$('mehr').hidden=$('quelle').hidden=false;for(const o of Object.values(mem.photo))if(o.auto&&Date.now()-o.at>7*864e5&&!Object.keys(mem.prog).some(k=>stamm(k)===o.id))await del('photo',o.id);originaleNachholen().then(verschoenern);if(merk('mzn-foto-tag')!==tag())fotosLaden()}
 $('mehr').onclick=()=>{einZu();scrollTo({top:0,behavior:'smooth'});fotosLaden()};
 // Fortschritt steht im Knopf und, bei zugeklapptem Menue, im gelben Hinweis
 function melde(t){$('mehr').textContent=t;$('neu').textContent=t;$('neu').hidden=false}
@@ -651,6 +664,8 @@ function quant(){if(stil==='foto')return preview();for(const b of $('kSeg').chil
 function sparen(Z,n,eps,min=16){for(;Z.length>min;){let m=eps,a=-1,b=-1;for(let i=0;i<Z.length;i++)for(let j=i+1;j<Z.length;j++){const e=(Z[i][0]-Z[j][0])**2+(Z[i][1]-Z[j][1])**2+(Z[i][2]-Z[j][2])**2;if(e<m){m=e;a=i;b=j}}if(a<0)break;const t=n[a]+n[b]||1;Z[a]=Z[a].map((v,k)=>(v*n[a]+Z[b][k]*n[b])/t);n[a]=t;Z.splice(b,1);n.splice(b,1)}return Z}
 function feldRaster(d0,w,h,kN,dN){const N=w*h;let L=new Float32Array(N*3);const lin=v=>(v/=255)<=.04045?v/12.92:((v+.055)/1.055)**2.4,T=Float32Array.from({length:256},(_,i)=>lin(i));
   for(let p=0;p<N;p++){const r=T[d0[p*4]],g=T[d0[p*4+1]],b=T[d0[p*4+2]],l=Math.cbrt(.4122*r+.5363*g+.0515*b),m=Math.cbrt(.2119*r+.6807*g+.1074*b),s=Math.cbrt(.0883*r+.2817*g+.63*b);L[p*3]=.2105*l+.7936*m-.0041*s;L[p*3+1]=(1.978*l-2.4286*m+.4506*s)*1.6;L[p*3+2]=(.0259*l+.7828*m-.8087*s)*1.6}
+  // "Wie Foto": Flaechen glaetten, Kanten scharf lassen, sonst fransen die Felder aus
+  if(dN===2){let A=L,B=new Float32Array(N*3);for(let t=0;t<3;t++)for(const quer of[1,0]){const st=quer?3:w*3;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const p=(y*w+x)*3,k=quer?x:y,m=quer?w:h,a=A[p],b=A[p+1],c=A[p+2];let u=0,v=0,z=0,n=0;for(let j=-4;j<=4;j++){if(k+j<0||k+j>=m)continue;const q=p+j*st,d=((A[q]-a)**2+(A[q+1]-b)**2+(A[q+2]-c)**2)*330;if(d>8)continue;const g=1/(1+d+d*d);u+=A[q]*g;v+=A[q+1]*g;z+=A[q+2]*g;n+=g}B[p]=u/n;B[p+1]=v/n;B[p+2]=z/n}[A,B]=[B,A]}L=A}
   for(let k=0;k<[4,2,1,12][dN];k++){const M=new Float32Array(L);for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++)for(let c=0;c<3;c++){const q=(y*w+x)*3+c,W=w*3;M[q]=(L[q]*4+(L[q-3]+L[q+3]+L[q-W]+L[q+W])*2+L[q-W-3]+L[q-W+3]+L[q+W-3]+L[q+W+3])/16}L=M}
   let s=11;const rnd=()=>(s=s*16807%2147483647)/2147483647,S=[];for(let i=0;i<(kN>60?16000:5000);i++)S.push((rnd()*N|0)*3);
   const C=[[...L.subarray(S[0],S[0]+3)]],dist=(q,c)=>(L[q]-c[0])**2+(L[q+1]-c[1])**2+(L[q+2]-c[2])**2,best=S.map(()=>1e9);
@@ -659,7 +674,7 @@ function feldRaster(d0,w,h,kN,dN){const N=w*h;let L=new Float32Array(N*3);const 
   for(let it=0;it<14;it++){const A=C.map(()=>[0,0,0,0]);for(const q of S){const a=A[nr(q)];a[0]+=L[q];a[1]+=L[q+1];a[2]+=L[q+2];a[3]++}A.forEach((a,i)=>{if(a[3])C[i]=[a[0]/a[3],a[1]/a[3],a[2]/a[3]]})}
   if(kN>36){const n=C.map(()=>0);for(const q of S)n[nr(q)]++;sparen(C,n,kN>60?.00018:.0011);kN=C.length}
   let ix=new Uint8Array(N);for(let p=0;p<N;p++)ix[p]=nr(p*3);
-  const H=new Uint8Array(kN),R=[2,2,1,5][dN];for(let k=0;k<(dN===3?4:2);k++){const o=ix.slice();for(let y=R;y<h-R;y++)for(let x=R;x<w-R;x++){H.fill(0);let m=0,b=0;for(let v=-R;v<=R;v++)for(let u=-R;u<=R;u++){const c=ix[(y+v)*w+x+u];if(++H[c]>m){m=H[c];b=c}}o[y*w+x]=b}ix=o}
+  const H=new Uint8Array(kN),R=[2,2,2,5][dN];for(let k=0;k<(dN===3?4:2);k++){const o=ix.slice();for(let y=R;y<h-R;y++)for(let x=R;x<w-R;x++){H.fill(0);let m=0,b=0;for(let v=-R;v<=R;v++)for(let u=-R;u<=R;u++){const c=ix[(y+v)*w+x+u];if(++H[c]>m){m=H[c];b=c}}o[y*w+x]=b}ix=o}
   clean(ix,w,h,[130,55,24,620][dN]);
   const sum=Array.from({length:kN},()=>[0,0,0,0]);for(let p=0;p<N;p++){const a=sum[ix[p]];a[0]+=d0[p*4];a[1]+=d0[p*4+1];a[2]+=d0[p*4+2];a[3]++}
   const use=sum.map((a,i)=>({i,n:a[3],c:a.slice(0,3).map(v=>v/(a[3]||1))})).filter(a=>a.n).sort((a,b)=>lum(b.c)-lum(a.c)),map=[];
