@@ -31,6 +31,7 @@ h1,h2{font-weight:800;line-height:1.1;margin:0}#home h1{font-family:'Dancing Scr
 #home h1{font-size:clamp(44px,11vw,68px)}
 #home .kopf{display:flex;flex-wrap:wrap;gap:10px}
 #cards h2{grid-column:1/-1;color:var(--on);font-size:26px;padding-top:14px}#cards h2:first-child{padding-top:0}
+#cards .breit{grid-column:1/-1;width:100%;margin-top:6px}
 #cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:14px}
 .card{position:relative;background:var(--card);border-radius:18px;padding:8px 8px 10px;text-align:left;display:block;width:100%}
 .card canvas,.card img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px;background:#fff}
@@ -152,8 +153,8 @@ const loadAll=async()=>{for(const s of['prog','photo','bild'])try{for(const o of
 const NACHSCHUB='https://raw.githubusercontent.com/jacquelinewoerner/malbilder/main/bilder.json';
 function spiel(a,ops){for(const o of ops)o[0]==='p'?a.p(o[1],o[2]):o[0]==='l'?a.l(o[1],o[2],o[3]):o[0]==='e'?a.e(...o.slice(1,7)):o[0]==='at'?a.at(o[1],o[2],o[3],[o[4],o[5]],()=>spiel(a,o[6])):o[0]==='clip'&&a.clip(o[1],()=>spiel(a,o[2]))}
 const gut=b=>b&&/^[a-z0-9-]{3,40}$/.test(b.id)&&typeof b.name==='string'&&[1,2,3].includes(b.lv)&&Array.isArray(b.pal)&&b.pal.length>1&&b.pal.length<=60&&b.pal.every(c=>/^#[0-9a-f]{6}$/i.test(c))&&Array.isArray(b.ops)&&[b.w??900,b.h??1200].every(n=>n>=600&&n<=1600);
-function dazu(b){if(!gut(b)||ART.some(a=>a.id===b.id))return false;ART.push({id:b.id,name:b.name.slice(0,40),lv:b.lv,cat:b.cat,w:b.w,h:b.h,pal:b.pal,seit:b.seit,draw:a=>spiel(a,b.ops)});return true}
-async function nachschub(){for(const b of Object.values(mem.bild))dazu(b);if(!NACHSCHUB)return;
+function dazu(b){if(!gut(b)||ART.some(a=>a.id===b.id))return false;ART.push({id:b.id,name:b.name.slice(0,40),lv:b.lv,cat:b.cat,w:b.w,h:b.h,pal:b.pal,seit:b.seit,thema:b.thema,gen:b.gen,weg:b.weg,draw:a=>spiel(a,b.ops)});return true}
+async function nachschub(){for(const b of Object.values(mem.bild)){if(b.gen&&Date.now()-b.gen>21*864e5&&!angefangen(b.id))del('bild',b.id);else dazu(b)}if(!NACHSCHUB)return;
   try{const q=await fetch(NACHSCHUB+'?t='+Math.floor(Date.now()/36e5),{cache:'no-store'});if(!q.ok)return;const l=await q.json();let n=0;for(const b of l.bilder||[])if(dazu(b)){n++;await put('bild',{...b})}
     if(n&&!G&&!opening&&!$('home').hidden){cards();const t=$('neu');t.textContent=n===1?'1 neues Bild ist da!':n+' neue Bilder sind da!';t.hidden=false}}catch{}}
 
@@ -262,7 +263,7 @@ function flush(a,b,c,d){G.g.putImageData(G.img,0,0,a,b,c-a+1,d-b+1);Licht.neu(a,
 function shadeReg(r){for(let j=G.st[r];j<G.st[r+1];j++)shade(G.px[j])}
 const flushReg=r=>flush(...G.box.subarray(r*4,r*4+4));
 function shadeCol(c){let a=G.W,b=G.H,x=0,y=0;for(let r=0;r<G.n;r++)if(G.col[r]===c&&!G.done[r]){shadeReg(r);const q=r*4;a=Math.min(a,G.box[q]);b=Math.min(b,G.box[q+1]);x=Math.max(x,G.box[q+2]);y=Math.max(y,G.box[q+3])}if(x>=a)flush(a,b,x,y)}
-const FASSUNG=5; // zaehlt werkzeug/spiel.py hoch
+const FASSUNG=6; // zaehlt werkzeug/spiel.py hoch
 const nativ=n=>self.webkit?.messageHandlers?.[n]; // nur in der iPhone-App vorhanden
 /* ---------- Licht: Glitzer, der auf Bewegung reagiert ----------
    Jedes Koernchen ist ein winziger Spiegel mit eigener Neigung. Es blitzt nur auf, wenn das Licht genau passt.
@@ -492,10 +493,12 @@ function cards(){if(tab==='neu')wahl=null;modes();const L={arbeit:[],fertig:[]};
   const start=tab==='neu';$('titel').textContent=start?'My happy Place':tab==='arbeit'?'In Arbeit':'Fertig gemalt';$('einWrap').hidden=$('neuRow').hidden=$('cats').hidden=!start;einZeigen();
   wahlZeigen();if(!start)return mappe(L[tab].sort((a,b)=>b.upd-a.upd));if(!RANG.includes(cat))cat='alle';$('cats').innerHTML=CATS.map(([i,n])=>`<button data-c="${i}" aria-pressed="${i===cat}">${n}</button>`).join('');
   const pass=x=>cat==='alle'||x.cat===cat||x.thema===cat||cat==='comic'&&x.art==='comic',rang=(a,b)=>RANG.indexOf(a.cat)-RANG.indexOf(b.cat);const w=$('cards'),sx=mode?PX:'';w.textContent='';const alle=Object.values(mem.photo).sort((a,b)=>b.at-a.at),ph=alle.filter(o=>!o.auto&&!o.weg),web=alle.filter(o=>o.auto&&!o.weg&&pass(o));
-  const pop=['Pop-Art-Comics',ART.filter(x=>x.cat==='comic'&&pass(x))],groups=[...(art==='comic'||cat==='comic'?[pop]:[]),...Object.keys(ARTEN).sort((a,b)=>(b===art)-(a===art)).map(k=>[ARTEN[k][1],web.filter(o=>(o.art||'foto')===k).map(o=>({id:inStufe(o,stufe),name:o.name,mine:1}))]),...(art==='comic'||cat==='comic'?[]:[pop]),['Neu für dich',ART.filter(x=>neu(x)&&pass(x)).reverse()],['Meine Fotos',cat!=='alle'?[]:ph.map((o,i)=>({id:o.id,name:'Mein Foto '+(ph.length-i),mine:1}))],...[[1,'Einfach'],[2,'Mittel'],[3,'Detailliert']].map(([l,t])=>[t,ART.filter(x=>x.lv===l&&x.cat!=='comic'&&pass(x)&&!neu(x)).sort(rang)])];
-  let zahl=0;for(const[title,alleX]of groups){const list=alleX.filter(x=>stand(mem.prog[x.id+sx])==='neu');if(!list.length)continue;zahl+=list.length;const h=document.createElement('h2');h.textContent=title;w.append(h);for(const x of list){const id=x.id+sx,s=mem.prog[id],cell=document.createElement('div'),b=document.createElement('button');cell.className='cell';b.className='card';
+  const pop=['Pop-Art-Comics',ART.filter(x=>x.cat==='comic'&&!x.weg&&pass(x)).sort((a,b)=>(b.gen||0)-(a.gen||0))],fertige=new Set(L.fertig.map(s=>stamm(s.id))),groups=[...(art==='comic'||cat==='comic'?[pop]:[]),...Object.keys(ARTEN).sort((a,b)=>(b===art)-(a===art)).map(k=>[ARTEN[k][1],web.filter(o=>(o.art||'foto')===k).map(o=>({id:inStufe(o,stufe),name:o.name,mine:1}))]),...(art==='comic'||cat==='comic'?[]:[pop]),['Neu für dich',ART.filter(x=>neu(x)&&pass(x)).reverse()],['Meine Fotos',cat!=='alle'?[]:ph.map((o,i)=>({id:o.id,name:'Mein Foto '+(ph.length-i),mine:1}))],...[[1,'Einfach'],[2,'Mittel'],[3,'Detailliert']].map(([l,t])=>[t,ART.filter(x=>x.lv===l&&x.cat!=='comic'&&pass(x)&&!neu(x)).sort(rang)])];
+  if(cat==='comic'){const b=document.createElement('button');b.className='btn breit';b.id='comicNeu';b.textContent='10 neue Comics zeichnen';b.onclick=()=>{scrollTo({top:0,behavior:'smooth'});comicsZeichnen()};w.append(b)}
+  let zahl=0;for(const[title,alleX]of groups){const list=alleX.filter(x=>!fertige.has(stamm(x.id))&&stand(mem.prog[x.id+sx])==='neu');if(!list.length)continue;zahl+=list.length;const h=document.createElement('h2');h.textContent=title;w.append(h);for(const x of list){const id=x.id+sx,s=mem.prog[id],cell=document.createElement('div'),b=document.createElement('button');cell.className='cell';b.className='card';
     const foto=x.mine&&mem.photo[stamm(id)];b.append(foto?.src?origBild(foto):thumb(id));
     const n=document.createElement('b');n.textContent=x.name;b.append(n);b.onclick=()=>open(id);cell.append(b);
+    if(x.gen){const d=document.createElement('button');d.className='del';d.textContent='✕';d.setAttribute('aria-label','Comic löschen');d.onclick=async()=>{if(d.textContent==='✕'){d.textContent='Löschen?';setTimeout(()=>d.textContent='✕',3000);return}if(angefangen(x.id)){x.weg=1;await put('bild',{...mem.bild[x.id],weg:1})}else{await del('bild',x.id);ART.splice(ART.indexOf(x),1)}cards()};cell.append(d)}
     if(x.mine){const d=document.createElement('button');d.className='del';d.textContent='✕';d.setAttribute('aria-label','Foto löschen');d.onclick=async()=>{if(d.textContent==='✕'){d.textContent='Löschen?';setTimeout(()=>d.textContent='✕',3000);return}const o=mem.photo[stamm(x.id)];if(angefangen(o.id)){o.weg=1;await put('photo',o)}else{await del('photo',o.id);for(const k of Object.keys(mem.prog))if(stamm(k)===o.id)await del('prog',k);for(const k in thumbs)if(stamm(k)===o.id)delete thumbs[k]}cards()};cell.append(d)}
     w.append(cell)}}
   if(!zahl)leer('Hier hast du schon alles angefangen oder fertig gemalt.','Alle Themen zeigen',()=>{cat='alle';cards()})}
@@ -506,7 +509,7 @@ function wahlZeigen(){$('wahl').hidden=!wahl;$('nav').hidden=!!wahl;const b=$('w
 $('wAb').onclick=()=>{wahl=null;cards()};
 $('wAlle').onclick=()=>{const k=[...$('cards').querySelectorAll('.card')],an=wahl.size<k.length;wahl=new Set(an?k.map(b=>b.dataset.id):[]);for(const b of k)b.setAttribute('aria-pressed',an);wahlZeigen()};
 $('wZurueck').onclick=async()=>{const b=$('wZurueck');if(!wahl?.size)return;if(!b.dataset.sure){b.dataset.sure='1';b.textContent=wahl.size===1?'Wirklich zurücksetzen?':`Wirklich ${wahl.size} zurücksetzen?`;return}
-  const ids=[...wahl];wahl=null;for(const id of ids){await del('prog',id);const o=mem.photo[stamm(id)];if(o){delete o.weg;o.at=Date.now();await put('photo',o)}}cards()}; // neues Datum, sonst raeumt die App alte ungemalte Fotos gleich weg
+  const ids=[...wahl];wahl=null;for(const id of ids){await del('prog',id);const o=mem.photo[stamm(id)];if(o){delete o.weg;o.at=Date.now();await put('photo',o)}const g=mem.bild[stamm(id)];if(g?.gen){delete g.weg;g.gen=Date.now();await put('bild',g);const a=ART.find(x=>x.id===g.id);if(a){a.gen=g.gen;a.weg=0}}}cards()}; // neues Datum, sonst raeumt die App alte ungemalte Fotos gleich weg
 // Sammelmappe: angefangene oder fertige Bilder, Felder und Pixel zusammen, zuletzt gemalte zuerst
 function mappe(l){const w=$('cards'),fertig=tab==='fertig';w.textContent='';
   if(!l.length)return leer(fertig?'Noch ist kein Bild ganz fertig. Sobald du eins zu 100 % ausgemalt hast, liegt es hier.':'Du hast gerade kein Bild angefangen.','Bild aussuchen',()=>{tab='neu';cards()});
@@ -542,10 +545,12 @@ const THEMEN=[['cake','Kuchen','essen'],['shoes','Schuhe','mode'],['coffee','Kaf
 const GEMAELDE=[['intitle:fruit still life painting','Obststillleben','essen'],['intitle:flowers vase painting','Blumenstrauß','orte'],['garden painting impressionism','Im Garten','orte'],['intitle:cake still life','Kuchenstillleben','essen'],['intitle:roses painting canvas','Rosen','orte'],['intitle:seascape painting','Am Meer','orte'],['intitle:cat painting canvas','Katze','tiere'],['intitle:breakfast still life painting','Frühstück','essen'],['landscape painting impressionism','Landschaft','orte'],['intitle:apples still life painting','Äpfel','essen'],
  ['intitle:winter landscape painting','Winterlandschaft','orte'],['intitle:lemons still life painting','Zitronen','essen'],['intitle:harbor painting canvas','Hafen','orte'],['intitle:grapes still life painting','Trauben','essen'],['intitle:parrot painting canvas','Papagei','tiere'],['intitle:tulips painting','Tulpen','orte'],['intitle:strawberries still life','Erdbeeren','essen'],['intitle:river painting impressionism','Am Fluss','orte'],['intitle:peaches still life painting','Pfirsiche','essen'],['intitle:dog painting canvas','Hund','tiere']];
 const MODEBILDER=[['Gazette du Bon Ton','Pariser Mode'],['intitle:fashion intitle:plate evening dress','Abendkleid'],['Journal des Dames et des Modes 1913','Dame in Paris'],['fashion plate ball gown','Ballkleid'],['fashion plate 1912','Mode um 1912'],['fashion plate walking dress','Ausgehkleid'],['Journal des Dames et des Modes chapeau','Dame mit Hut'],['fashion plate 1860s crinoline','Reifrock'],['La Mode illustrée','Mode aus Paris'],['fashion plate summer dress','Sommerkleid'],['fashion plate manteau','Mantel'],['fashion plate 1920s','Zwanzigerjahre']].map(t=>[...t,'mode']);
-// Zum Nachladen: der freie Webcomic Pepper&Carrot (CC BY, Namensnennung). Die Pop-Art-Comics stehen in art4.js
-const PC='Pepper & Carrot (David Revoy)',COMICS=['"by-David-Revoy" pepper','"Pepper&Carrot" creature','"Pepper&Carrot" cottage OR coffee OR cauldron OR pumpkinstars OR dusk OR broom','"by-David-Revoy" carrot','"Pepper&Carrot" David Revoy artwork','"by-David-Revoy" witch OR magic OR flying'].map(q=>[q,PC,'comic',1]);
-const NICHT_COMIC=/screenshot|signing|october ink|toki|logo|\bgfx\b|episode|title page|panel|shaving|inkscape|capitole|creature (spid|argiope|spider)|head-piece|tailpiece|headpiece|galleriet|autoportrait|self.?portrait|\.gif$|manual|\btext\b|photo|portrait of (ivan|b)|by b\. kustodiev|during|festival|session|sketch|letter|framed|bust|stamp|unknown|cover|calendar|\bjob\b|justice|yakovlevich|sxiv|kustodiev|nude|\bbw\b/i;
-const themen=a=>a==='comic'?COMICS:a==='gemaelde'?GEMAELDE:a==='mode'?MODEBILDER:THEMEN;
+// Comics werden nicht geladen, sondern frisch gezeichnet (MZN.comic in art4.js): je Schwung vier Frauen, drei Tiere, drei Dinge
+const mische=l=>{l=[...l];for(let i=l.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[l[i],l[j]]=[l[j],l[i]]}return l};
+async function comicsZeichnen(){if(laedt)return;laedt=true;const t=$('neu'),[f,tiere,dinge]=MZN.comic.arten,k=mische([...Array(4).fill(f[0]),...mische(tiere).slice(0,3),...mische(dinge).slice(0,3)]);let da=0;t.hidden=true;
+  try{for(const n of k){melde(`Zeichne Bild ${da+1} von 10 …`);await new Promise(r=>setTimeout(r,30));let b;for(let v=0;v<20;v++){b=MZN.comic(1+Math.floor(Math.random()*2e9),n);if(!ART.some(x=>x.cat==='comic'&&x.name===b.name&&!angefangen(x.id)))break}b.gen=Date.now()+da;if(dazu(b)){await put('bild',b);da++}}}catch(e){console.warn(e)}
+  laedt=false;$('mehr').textContent=mehrText();t.textContent=da?`${da} neue Comics sind zum Ausmalen da!`:'Das hat nicht geklappt. Versuch es gleich noch einmal.';t.hidden=false;const x=t.textContent;setTimeout(()=>{if(t.textContent===x)t.hidden=true},7000);if(da)merk('mzn-foto-tag',tag());if(!G&&!opening&&!$('home').hidden)cards()}
+const themen=a=>a==='gemaelde'?GEMAELDE:a==='mode'?MODEBILDER:THEMEN;
 const NICHT_KUNST=/\bbw\b|nude|naked|venus|bath|skull|vanitas|\bdead\b|death|hunt|\bgame\b|hare|plucked|crucif|martyr|battle|\bwar\b|verso|frame|chart|cover|pattern|corset|lingerie|casanova|monogram|sketch|\bstudy\b|torquat|stereo|photograph/i;
 const NICHT=/smok|cigar|nude|naked|lingerie|bikini|gun|blood|dead|monochrome|black.and.white|portrait|\b(19|20)\d\d\b/i;
 // Stufen beim Nachladen: Kaestchen auf der langen Seite, Farben, Farben und Feinheit der Felder
@@ -556,7 +561,7 @@ const STUFEN_COMIC={einfach:['Einfach',56,12,12,0],mittel:['Mittel',88,26,26,0],
 const stufeFuer=(o,st)=>(o?.echt?STUFEN_COMIC:STUFEN)[st];
 const ARTEN={foto:['Fotos','Echte Fotos'],gemaelde:['Gemälde','Gemälde'],mode:['Modebilder','Modezeichnungen'],comic:['Comics','Pepper & Carrot']};
 let art='foto';try{const v=localStorage.getItem('mzn-art');if(ARTEN[v])art=v}catch{}
-const mehrText=()=>`10 neue ${ARTEN[art][0]} laden`;
+const mehrText=()=>art==='comic'?'10 neue Comics zeichnen':`10 neue ${ARTEN[art][0]} laden`;
 $('art').onclick=e=>{const v=e.target.dataset.a;if(v&&v!==art&&!laedt){art=v;merk('mzn-art',v);stufenZeigen();cards()}};
 function stufenZeigen(){for(const b of $('art').children)b.setAttribute('aria-pressed',b.dataset.a===art);if(!laedt)$('mehr').textContent=mehrText();for(const b of $('stufe').children)b.setAttribute('aria-pressed',b.dataset.s===stufe)}
 $('stufe').onclick=e=>{const v=e.target.dataset.s;if(v&&v!==stufe){stufe=v;merk('mzn-stufe',v);stufenZeigen();cards()}};
@@ -583,8 +588,8 @@ const merk=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStor
 async function hol(u){if(nativ('vibration'))try{const r=await fetch('/netz?u='+encodeURIComponent(u));if(r.status)return r}catch{}return fetch(u)}
 async function geduldig(u,was){for(let v=0;;v++){const r=await hol(u);if(r.ok)return r;if((r.status===429||r.status>=500)&&v<2){melde('Kurze Pause, der Fotodienst ist ausgelastet …');await new Promise(f=>setTimeout(f,PAUSE*(v+1)));continue}throw Error(was+' '+r.status)}}
 let PAUSE=15000;const vorrat={};
-async function suche(n,a){const L=themen(a),[q,,,by]=L[n%L.length],foto=L===THEMEN,com=L===COMICS;if(vorrat[q])return vorrat[q];const u='https://commons.wikimedia.org/w/api.php?'+new URLSearchParams({action:'query',format:'json',origin:'*',generator:'search',gsrnamespace:'6',gsrlimit:'50',gsrsearch:`${foto?'unsplash ':''}${q} ${by?'':'haslicense:unrestricted '}filetype:bitmap`,prop:'imageinfo',iiprop:'url|size|extmetadata',iiextmetadatafilter:'LicenseShortName|Artist',iiurlwidth:'1280'});
-  return vorrat[q]=Object.values((await(await geduldig(u,'Suche')).json()).query?.pages||{}).filter(p=>{const i=p.imageinfo?.[0];return i&&(foto?/unsplash/i.test(p.title)&&!NICHT.test(p.title.replace(/\(unsplash.*/i,'')):com?!NICHT_COMIC.test(p.title):!NICHT_KUNST.test(p.title))&&i.width>=(foto?900:com?480:700)&&i.width/i.height>(foto?.55:.5)&&i.width/i.height<1.9&&(by?/^cc by \d/i:/^(cc0|public domain)/i).test(i.extmetadata?.LicenseShortName?.value||'')&&(!by||/revoy/i.test(i.extmetadata?.Artist?.value||''))&&/^https:\/\/[a-z]+\.wikimedia\.org\//.test(i.thumburl||'')}).sort((a,b)=>a.index-b.index)}
+async function suche(n,a){const L=themen(a),[q]=L[n%L.length],foto=L===THEMEN;if(vorrat[q])return vorrat[q];const u='https://commons.wikimedia.org/w/api.php?'+new URLSearchParams({action:'query',format:'json',origin:'*',generator:'search',gsrnamespace:'6',gsrlimit:'50',gsrsearch:`${foto?'unsplash ':''}${q} haslicense:unrestricted filetype:bitmap`,prop:'imageinfo',iiprop:'url|size|extmetadata',iiextmetadatafilter:'LicenseShortName',iiurlwidth:'1280'});
+  return vorrat[q]=Object.values((await(await geduldig(u,'Suche')).json()).query?.pages||{}).filter(p=>{const i=p.imageinfo?.[0];return i&&(foto?/unsplash/i.test(p.title)&&!NICHT.test(p.title.replace(/\(unsplash.*/i,'')):!NICHT_KUNST.test(p.title))&&i.width>=(foto?900:700)&&i.width/i.height>(foto?.55:.5)&&i.width/i.height<1.9&&/^(cc0|public domain)/i.test(i.extmetadata?.LicenseShortName?.value||'')&&/^https:\/\/[a-z]+\.wikimedia\.org\//.test(i.thumburl||'')}).sort((a,b)=>a.index-b.index)}
 async function alsBild(b){const blob=await b.blob();try{return await createImageBitmap(blob)}catch{const i=new Image;i.src=URL.createObjectURL(blob);await i.decode();return i}}
 function zuschnitt(bild,L,ganz){let w=bild.width,h=bild.height,sx=0,sy=0;const v=w/h;if(ganz);else if(v>1.34){const z=Math.round(h*1.34);sx=(w-z)>>1;w=z}else if(v<.75){const z=Math.round(w/.75);sy=(h-z)>>1;h=z}
   const f=L/Math.max(w,h),c=document.createElement('canvas');c.width=Math.round(w*f);c.height=Math.round(h*f);const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(bild,sx,sy,w,h,0,0,c.width,c.height);return c}
@@ -613,7 +618,7 @@ async function originalHolen(p,u){if(!u){const nr=p.id.slice(4),r=await hol('htt
   u=(await r.json()).query?.pages?.[nr]?.imageinfo?.[0]?.thumburl}if(!/^https:\/\/[a-z]+\.wikimedia\.org\//.test(u||''))throw Error('Original fehlt');const b=await hol(u);if(!b.ok)throw Error('Original '+b.status);
   const bild=await alsBild(b);p.src=gross(bild);p.gr=1;bild.close?.();if(mem.photo[p.id]===p)await put('photo',p)}
 // Nicht angefangene Comic-Bilder aus Fotos entfernen, es gibt jetzt echte
-async function fotoComicsWeg(){for(const o of Object.values(mem.photo))if((o.echt||o.art==='comic'&&!/Revoy/.test(o.name))&&!angefangen(o.id))await del('photo',o.id)}
+async function fotoComicsWeg(){for(const o of Object.values(mem.photo))if(o.art==='comic'&&!angefangen(o.id))await del('photo',o.id)}
 // Frueher geladene, noch nicht angefangene Fotos auf den neuen Ausschnitt bringen; Angefangenes bleibt, wie es ist
 async function verschoenern(){for(const o of Object.values(mem.photo)){if(!o.auto||o.sc||!o.src||(o.art||'foto')!=='foto')continue;while(G||opening||laedt)await new Promise(r=>setTimeout(r,1500));
     if(angefangen(o.id)||mem.photo[o.id]!==o)continue;try{const i=new Image;i.src=o.src;await i.decode();if(G||opening||angefangen(o.id))continue;const c=schoen(i,mitKopf(o.cat,o.name));o.src=c.toDataURL('image/jpeg',.9);o.sc=1;delete o.v;o.kp=o.kf=0;await put('photo',o);for(const k in thumbs)if(stamm(k)===o.id)delete thumbs[k];if(!G&&!opening&&!$('home').hidden&&!wahl)cards()}catch(e){console.warn(e)}await new Promise(r=>setTimeout(r,60))}}
@@ -636,7 +641,7 @@ async function holeFoto(n,gesehen,a){const L=themen(a),[,name,kat]=L[n%L.length]
     bild.close?.();
     const W=c.width,H=c.height,S=stufeFuer({art:a},stufe),o={id:'web-'+p.pageid,at:Date.now(),auto:1,art:a,st:stufe,src,gr:1,sc:1,kp:FARBSTAND,kf:FARBSTAND,name,cat:kat,...rasterFuer(a,S,[px,W,H]),feld:felderFuer(a,S,[px,W,H])};await put('photo',o);return o}
   return null}
-async function fotosLaden(){if(laedt||!NACHSCHUB)return;laedt=true;const k=$('mehr'),t=$('neu');let da=0,fehler=0,grund='';t.hidden=true;
+async function fotosLaden(){if(art==='comic')return comicsZeichnen();if(laedt||!NACHSCHUB)return;laedt=true;const k=$('mehr'),t=$('neu');let da=0,fehler=0,grund='';t.hidden=true;
   const gesehen=new Set(JSON.parse(merk('mzn-gesehen')||'[]'));const a=art,nr='mzn-thema-nr'+(a==='foto'?'':'-'+a);let n=+merk(nr)||0;
   // je Thema zwei Fotos, das spart Suchanfragen
   for(let v=0;v<14&&da<10&&fehler<3;v++,n++)for(let z=0;z<2&&da<10;z++){melde(`Lade Bild ${da+1} von 10 …`);try{if(!await holeFoto(n,gesehen,a))break;da++;if(!G&&!opening&&!$('home').hidden)cards()}catch(e){console.warn(e);grund=e.message||'';fehler++;break}await new Promise(r=>setTimeout(r,300))}
