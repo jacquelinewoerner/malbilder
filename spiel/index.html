@@ -135,6 +135,7 @@ h1,h2{font-weight:800;line-height:1.1;margin:0}#home h1{font-family:'Dancing Scr
 <script src="art.js"></script>
 <script src="art2.js"></script>
 <script src="art3.js"></script>
+<script src="art4.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),{ART,pen}=MZN,LV=[0,85,170,255];
@@ -200,7 +201,7 @@ function raster(S,w,h,pal,L=80){ // haeufigste Farbe je Kaestchen
   for(let y=0;y<h;y++){const a=(y*ch/h|0)*cw;for(let x=0;x<w;x++)v[(a+(x*cw/w|0))*m+S[y*w+x]]++}
   for(let c=0;c<ix.length;c++){let b=0;for(let i=0;i<m;i++)if(v[c*m+i]>b){b=v[c*m+i];ix[c]=i}}
   return{w:cw,h:ch,ix,pal,cs:Math.round(1600/L)}}
-function cellsOf(id){const a=ART.find(x=>x.id===id);if(a){const q=artIndex(a,307200);return raster(q.ix,q.W,q.H,q.pal,GRID[a.lv])}const o=fassung(id);if(o.foto)return{w:o.w,h:o.h,ix:o.ix,pal:o.pal,cs:Math.round(1600/Math.max(o.w,o.h))};return raster(o.ix,o.w,o.h,o.pal,o.L)}
+function cellsOf(id){const a=ART.find(x=>x.id===id);if(a){const pop=a.cat==='comic',q=artIndex(a,pop?1228800:307200);return raster(q.ix,q.W,q.H,q.pal,pop?130:GRID[a.lv])}const o=fassung(id);if(o.foto)return{w:o.w,h:o.h,ix:o.ix,pal:o.pal,cs:Math.round(1600/Math.max(o.w,o.h))};return raster(o.ix,o.w,o.h,o.pal,o.L)}
 function cellMap(c){const CS=c.cs,W=c.w*CS,H=c.h*CS,N=W*H,n=c.w*c.h,ix=new Uint8Array(N),reg=new Int32Array(N),px=new Int32Array(N),st=[];let q=0;
   for(let i=0;i<n;i++){st.push(q);const X=i%c.w*CS,Y=(i/c.w|0)*CS;for(let y=Y;y<Y+CS;y++)for(let x=X;x<X+CS;x++){const p=y*W+x;ix[p]=c.ix[i];reg[p]=i;px[q++]=p}}
   st.push(N);return{W,H,ix,pal:c.pal,k:{reg,px,st,n}}}
@@ -261,7 +262,7 @@ function flush(a,b,c,d){G.g.putImageData(G.img,0,0,a,b,c-a+1,d-b+1);Licht.neu(a,
 function shadeReg(r){for(let j=G.st[r];j<G.st[r+1];j++)shade(G.px[j])}
 const flushReg=r=>flush(...G.box.subarray(r*4,r*4+4));
 function shadeCol(c){let a=G.W,b=G.H,x=0,y=0;for(let r=0;r<G.n;r++)if(G.col[r]===c&&!G.done[r]){shadeReg(r);const q=r*4;a=Math.min(a,G.box[q]);b=Math.min(b,G.box[q+1]);x=Math.max(x,G.box[q+2]);y=Math.max(y,G.box[q+3])}if(x>=a)flush(a,b,x,y)}
-const FASSUNG=4; // zaehlt werkzeug/spiel.py hoch
+const FASSUNG=5; // zaehlt werkzeug/spiel.py hoch
 const nativ=n=>self.webkit?.messageHandlers?.[n]; // nur in der iPhone-App vorhanden
 /* ---------- Licht: Glitzer, der auf Bewegung reagiert ----------
    Jedes Koernchen ist ein winziger Spiegel mit eigener Neigung. Es blitzt nur auf, wenn das Licht genau passt.
@@ -482,7 +483,7 @@ function einZeigen(){$('ein').hidden=!einAuf;$('einKnopf').setAttribute('aria-ex
 const einZu=()=>{einAuf=false;einZeigen()};
 $('einKnopf').onclick=()=>{einAuf=!einAuf;einZeigen()};
 let cat='alle';try{cat=localStorage.getItem('mzn-thema')||'alle'}catch{}
-const CATS=[['alle','Alle'],['mode','Mode'],['essen','Essen'],['tiere','Tiere'],['orte','Natur und Orte'],['muster','Mandalas']],RANG=CATS.map(c=>c[0]),neu=x=>x.seit&&Date.now()-Date.parse(x.seit)<18144e5;
+const CATS=[['alle','Alle'],['comic','Comics'],['mode','Mode'],['essen','Essen'],['tiere','Tiere'],['orte','Natur und Orte'],['muster','Mandalas']],RANG=CATS.map(c=>c[0]),neu=x=>x.seit&&Date.now()-Date.parse(x.seit)<18144e5;
 $('cats').onclick=e=>{const c=e.target.dataset.c;if(c){cat=c;try{localStorage.setItem('mzn-thema',c)}catch{}cards()}};
 // Name und Herkunft zu einer Kennung; null, wenn das Foto geloescht wurde
 function wer(id){const b=base(id),a=ART.find(x=>x.id===b);if(a)return a.name;const o=mem.photo[stamm(b)];if(!o)return null;if(o.auto)return o.name;const l=Object.values(mem.photo).filter(x=>!x.auto).sort((x,y)=>x.at-y.at);return'Mein Foto '+(l.indexOf(o)+1)}
@@ -490,8 +491,8 @@ function cards(){if(tab==='neu')wahl=null;modes();const L={arbeit:[],fertig:[]};
   for(const b of $('nav').children){b.setAttribute('aria-pressed',b.dataset.t===tab);const i=b.querySelector('i');if(i)i.textContent=L[b.dataset.t].length||''}
   const start=tab==='neu';$('titel').textContent=start?'My happy Place':tab==='arbeit'?'In Arbeit':'Fertig gemalt';$('einWrap').hidden=$('neuRow').hidden=$('cats').hidden=!start;einZeigen();
   wahlZeigen();if(!start)return mappe(L[tab].sort((a,b)=>b.upd-a.upd));if(!RANG.includes(cat))cat='alle';$('cats').innerHTML=CATS.map(([i,n])=>`<button data-c="${i}" aria-pressed="${i===cat}">${n}</button>`).join('');
-  const pass=x=>cat==='alle'||x.cat===cat,rang=(a,b)=>RANG.indexOf(a.cat)-RANG.indexOf(b.cat);const w=$('cards'),sx=mode?PX:'';w.textContent='';const alle=Object.values(mem.photo).sort((a,b)=>b.at-a.at),ph=alle.filter(o=>!o.auto&&!o.weg),web=alle.filter(o=>o.auto&&!o.weg&&pass(o));
-  const groups=[...Object.keys(ARTEN).sort((a,b)=>(b===art)-(a===art)).map(k=>[ARTEN[k][1],web.filter(o=>(o.art||'foto')===k).map(o=>({id:inStufe(o,stufe),name:o.name,mine:1}))]),['Neu für dich',ART.filter(x=>neu(x)&&pass(x)).reverse()],['Meine Fotos',cat!=='alle'?[]:ph.map((o,i)=>({id:o.id,name:'Mein Foto '+(ph.length-i),mine:1}))],...[[1,'Einfach'],[2,'Mittel'],[3,'Detailliert']].map(([l,t])=>[t,ART.filter(x=>x.lv===l&&pass(x)&&!neu(x)).sort(rang)])];
+  const pass=x=>cat==='alle'||x.cat===cat||x.thema===cat||cat==='comic'&&x.art==='comic',rang=(a,b)=>RANG.indexOf(a.cat)-RANG.indexOf(b.cat);const w=$('cards'),sx=mode?PX:'';w.textContent='';const alle=Object.values(mem.photo).sort((a,b)=>b.at-a.at),ph=alle.filter(o=>!o.auto&&!o.weg),web=alle.filter(o=>o.auto&&!o.weg&&pass(o));
+  const pop=['Pop-Art-Comics',ART.filter(x=>x.cat==='comic'&&pass(x))],groups=[...(art==='comic'||cat==='comic'?[pop]:[]),...Object.keys(ARTEN).sort((a,b)=>(b===art)-(a===art)).map(k=>[ARTEN[k][1],web.filter(o=>(o.art||'foto')===k).map(o=>({id:inStufe(o,stufe),name:o.name,mine:1}))]),...(art==='comic'||cat==='comic'?[]:[pop]),['Neu für dich',ART.filter(x=>neu(x)&&pass(x)).reverse()],['Meine Fotos',cat!=='alle'?[]:ph.map((o,i)=>({id:o.id,name:'Mein Foto '+(ph.length-i),mine:1}))],...[[1,'Einfach'],[2,'Mittel'],[3,'Detailliert']].map(([l,t])=>[t,ART.filter(x=>x.lv===l&&x.cat!=='comic'&&pass(x)&&!neu(x)).sort(rang)])];
   let zahl=0;for(const[title,alleX]of groups){const list=alleX.filter(x=>stand(mem.prog[x.id+sx])==='neu');if(!list.length)continue;zahl+=list.length;const h=document.createElement('h2');h.textContent=title;w.append(h);for(const x of list){const id=x.id+sx,s=mem.prog[id],cell=document.createElement('div'),b=document.createElement('button');cell.className='cell';b.className='card';
     const foto=x.mine&&mem.photo[stamm(id)];b.append(foto?.src?origBild(foto):thumb(id));
     const n=document.createElement('b');n.textContent=x.name;b.append(n);b.onclick=()=>open(id);cell.append(b);
@@ -541,8 +542,8 @@ const THEMEN=[['cake','Kuchen','essen'],['shoes','Schuhe','mode'],['coffee','Kaf
 const GEMAELDE=[['intitle:fruit still life painting','Obststillleben','essen'],['intitle:flowers vase painting','Blumenstrauß','orte'],['garden painting impressionism','Im Garten','orte'],['intitle:cake still life','Kuchenstillleben','essen'],['intitle:roses painting canvas','Rosen','orte'],['intitle:seascape painting','Am Meer','orte'],['intitle:cat painting canvas','Katze','tiere'],['intitle:breakfast still life painting','Frühstück','essen'],['landscape painting impressionism','Landschaft','orte'],['intitle:apples still life painting','Äpfel','essen'],
  ['intitle:winter landscape painting','Winterlandschaft','orte'],['intitle:lemons still life painting','Zitronen','essen'],['intitle:harbor painting canvas','Hafen','orte'],['intitle:grapes still life painting','Trauben','essen'],['intitle:parrot painting canvas','Papagei','tiere'],['intitle:tulips painting','Tulpen','orte'],['intitle:strawberries still life','Erdbeeren','essen'],['intitle:river painting impressionism','Am Fluss','orte'],['intitle:peaches still life painting','Pfirsiche','essen'],['intitle:dog painting canvas','Hund','tiere']];
 const MODEBILDER=[['Gazette du Bon Ton','Pariser Mode'],['intitle:fashion intitle:plate evening dress','Abendkleid'],['Journal des Dames et des Modes 1913','Dame in Paris'],['fashion plate ball gown','Ballkleid'],['fashion plate 1912','Mode um 1912'],['fashion plate walking dress','Ausgehkleid'],['Journal des Dames et des Modes chapeau','Dame mit Hut'],['fashion plate 1860s crinoline','Reifrock'],['La Mode illustrée','Mode aus Paris'],['fashion plate summer dress','Sommerkleid'],['fashion plate manteau','Mantel'],['fashion plate 1920s','Zwanzigerjahre']].map(t=>[...t,'mode']);
-// Gezeichnetes: der freie Webcomic Pepper&Carrot (CC BY, Namensnennung) und klassische Bilderbuecher (gemeinfrei)
-const PC='Pepper & Carrot (David Revoy)',COMICS=[['"by-David-Revoy" pepper',PC,'comic',1],['Beatrix Potter illustration','Tiergeschichte','tiere'],['"Pepper&Carrot" creature',PC,'tiere',1],['"Carl Larsson" watercolor','Gemalt von Carl Larsson','comic'],['"Pepper&Carrot" cottage OR coffee OR cauldron OR pumpkinstars OR dusk OR broom',PC,'comic',1],['intitle:Mucha "The Months"','Jugendstil von Mucha','mode'],['"by-David-Revoy" carrot',PC,'comic',1],['"Walter Crane" illustration "Frog Prince"','Der Froschkönig','comic'],['"Pepper&Carrot" David Revoy artwork',PC,'comic',1],['intitle:"Ivan Bilibin"','Märchenbild','comic'],['"by-David-Revoy" witch OR magic OR flying',PC,'comic',1]];
+// Zum Nachladen: der freie Webcomic Pepper&Carrot (CC BY, Namensnennung). Die Pop-Art-Comics stehen in art4.js
+const PC='Pepper & Carrot (David Revoy)',COMICS=['"by-David-Revoy" pepper','"Pepper&Carrot" creature','"Pepper&Carrot" cottage OR coffee OR cauldron OR pumpkinstars OR dusk OR broom','"by-David-Revoy" carrot','"Pepper&Carrot" David Revoy artwork','"by-David-Revoy" witch OR magic OR flying'].map(q=>[q,PC,'comic',1]);
 const NICHT_COMIC=/screenshot|signing|october ink|toki|logo|\bgfx\b|episode|title page|panel|shaving|inkscape|capitole|creature (spid|argiope|spider)|head-piece|tailpiece|headpiece|galleriet|autoportrait|self.?portrait|\.gif$|manual|\btext\b|photo|portrait of (ivan|b)|by b\. kustodiev|during|festival|session|sketch|letter|framed|bust|stamp|unknown|cover|calendar|\bjob\b|justice|yakovlevich|sxiv|kustodiev|nude|\bbw\b/i;
 const themen=a=>a==='comic'?COMICS:a==='gemaelde'?GEMAELDE:a==='mode'?MODEBILDER:THEMEN;
 const NICHT_KUNST=/\bbw\b|nude|naked|venus|bath|skull|vanitas|\bdead\b|death|hunt|\bgame\b|hare|plucked|crucif|martyr|battle|\bwar\b|verso|frame|chart|cover|pattern|corset|lingerie|casanova|monogram|sketch|\bstudy\b|torquat|stereo|photograph/i;
@@ -553,7 +554,7 @@ let laedt=false,stufe='foto';try{const v=localStorage.getItem('mzn-stufe');if(ST
 // Nur noch fuer frueher angefangene Comic-Bilder aus Fotos (echt = Foto dazu). Sie haben glatte Flaechen und Umrisse: weniger Farben, dafuer kaum weichzeichnen
 const STUFEN_COMIC={einfach:['Einfach',56,12,12,0],mittel:['Mittel',88,26,26,0],foto:['Wie Foto',130,48,48,1]};
 const stufeFuer=(o,st)=>(o?.echt?STUFEN_COMIC:STUFEN)[st];
-const ARTEN={foto:['Fotos','Echte Fotos'],gemaelde:['Gemälde','Gemälde'],mode:['Modebilder','Modezeichnungen'],comic:['Comics','Comics und Zeichnungen']};
+const ARTEN={foto:['Fotos','Echte Fotos'],gemaelde:['Gemälde','Gemälde'],mode:['Modebilder','Modezeichnungen'],comic:['Comics','Pepper & Carrot']};
 let art='foto';try{const v=localStorage.getItem('mzn-art');if(ARTEN[v])art=v}catch{}
 const mehrText=()=>`10 neue ${ARTEN[art][0]} laden`;
 $('art').onclick=e=>{const v=e.target.dataset.a;if(v&&v!==art&&!laedt){art=v;merk('mzn-art',v);stufenZeigen();cards()}};
@@ -612,7 +613,7 @@ async function originalHolen(p,u){if(!u){const nr=p.id.slice(4),r=await hol('htt
   u=(await r.json()).query?.pages?.[nr]?.imageinfo?.[0]?.thumburl}if(!/^https:\/\/[a-z]+\.wikimedia\.org\//.test(u||''))throw Error('Original fehlt');const b=await hol(u);if(!b.ok)throw Error('Original '+b.status);
   const bild=await alsBild(b);p.src=gross(bild);p.gr=1;bild.close?.();if(mem.photo[p.id]===p)await put('photo',p)}
 // Nicht angefangene Comic-Bilder aus Fotos entfernen, es gibt jetzt echte
-async function fotoComicsWeg(){for(const o of Object.values(mem.photo))if(o.echt&&!angefangen(o.id))await del('photo',o.id)}
+async function fotoComicsWeg(){for(const o of Object.values(mem.photo))if((o.echt||o.art==='comic'&&!/Revoy/.test(o.name))&&!angefangen(o.id))await del('photo',o.id)}
 // Frueher geladene, noch nicht angefangene Fotos auf den neuen Ausschnitt bringen; Angefangenes bleibt, wie es ist
 async function verschoenern(){for(const o of Object.values(mem.photo)){if(!o.auto||o.sc||!o.src||(o.art||'foto')!=='foto')continue;while(G||opening||laedt)await new Promise(r=>setTimeout(r,1500));
     if(angefangen(o.id)||mem.photo[o.id]!==o)continue;try{const i=new Image;i.src=o.src;await i.decode();if(G||opening||angefangen(o.id))continue;const c=schoen(i,mitKopf(o.cat,o.name));o.src=c.toDataURL('image/jpeg',.9);o.sc=1;delete o.v;o.kp=o.kf=0;await put('photo',o);for(const k in thumbs)if(stamm(k)===o.id)delete thumbs[k];if(!G&&!opening&&!$('home').hidden&&!wahl)cards()}catch(e){console.warn(e)}await new Promise(r=>setTimeout(r,60))}}
