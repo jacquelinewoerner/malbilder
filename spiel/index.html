@@ -31,6 +31,12 @@ h1,h2{font-weight:800;line-height:1.1;margin:0}#home h1{font-family:'Dancing Scr
 #home h1{font-size:clamp(44px,11vw,68px)}
 #home .kopf{display:flex;flex-wrap:wrap;gap:10px}
 #cards h2{grid-column:1/-1;color:var(--on);font-size:26px;padding-top:14px}#cards h2:first-child{padding-top:0}
+#auswahl{position:fixed;inset:0;z-index:20;background:#2b1a2699;display:flex;align-items:flex-end;justify-content:center}#auswahl[hidden]{display:none}
+.blatt{background:#fff6f9;color:#3a2b42;width:100%;max-width:560px;max-height:96dvh;overflow:auto;border-radius:30px 30px 0 0;padding:16px 18px max(18px,env(safe-area-inset-bottom));display:grid;gap:10px;box-shadow:0 -10px 40px #0004}.blatt>span{font-weight:800;font-size:17px;margin-top:4px}
+.akopf{display:flex;align-items:center;gap:12px}.akopf h2{flex:1;margin:0;font-size:22px;color:inherit}#aZu{width:44px;height:44px;border-radius:50%;background:#fff;color:inherit;font-weight:800}
+#aBild{height:min(calc(100dvh - 390px),420px);min-height:120px;display:flex;justify-content:center;align-items:center}#aBild canvas{max-width:100%;max-height:100%;height:100%;width:auto;object-fit:contain;border-radius:16px}
+.blatt .seg{background:#fff}.blatt .seg button{flex:1;padding:4px 6px;line-height:1.15;font-size:16px}.blatt .seg :disabled{opacity:.35}#aLos{margin-top:6px;min-height:54px;font-size:19px}
+@media(min-width:620px){#auswahl{align-items:center}.blatt{border-radius:30px}}
 #cards .breit{grid-column:1/-1;width:100%;margin-top:6px}
 #cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:14px}
 .card{position:relative;background:var(--card);border-radius:18px;padding:8px 8px 10px;text-align:left;display:block;width:100%}
@@ -63,11 +69,12 @@ h1,h2{font-weight:800;line-height:1.1;margin:0}#home h1{font-family:'Dancing Scr
 .cell{position:relative}.del{position:absolute;right:14px;top:14px;min-width:44px;height:44px;padding:0 12px;border-radius:22px;background:#fff;color:#3a2b42;font-weight:800}
 #home footer{color:var(--on);padding-top:22px;font-weight:600;font-size:15px}
 </style>
+<div id="auswahl" hidden><div class="blatt" role="dialog" aria-modal="true" aria-labelledby="aName"><div class="akopf"><h2 id="aName"></h2><button id="aZu" aria-label="Schließen">✕</button></div><div id="aBild"></div><span>Womit möchtest du malen?</span><div class="seg" id="aArt"><button data-m="">Felder</button><button data-m="px">Pixel</button></div><span>Wie detailliert soll es sein?</span><div class="seg" id="aSt"></div><button class="btn" id="aLos">Losmalen</button></div></div>
 <main id="home">
 <header class="wrap"><h1 id="titel">Malen nach Zahlen</h1></header>
 <input id="file" type="file" accept="image/*" style="position:absolute;opacity:0;width:1px;height:1px">
 <div class="wrap" id="einWrap"><button id="einKnopf" aria-expanded="false" aria-controls="ein"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg><span>Einstellungen</span><small id="einText"></small><svg class="pfeil" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
-<div id="ein" hidden><div class="kopf" id="kopf"><button class="btn" id="mehr" hidden>10 neue Fotos laden</button><label class="btn" for="file">Eigenes Foto ausmalen</label></div><div id="stufeRow" hidden><span>Was soll nachgeladen werden?</span><div class="seg" id="art"><button data-a="foto">Fotos</button><button data-a="gemaelde">Gemälde</button><button data-a="mode">Mode</button><button data-a="comic">Comic</button></div><span>Geladene Bilder malen als</span><div class="seg" id="stufe"><button data-s="einfach">Einfach</button><button data-s="mittel">Mittel</button><button data-s="foto">Wie Foto</button></div></div><div id="modeRow"><span>Art des Malbilds</span><div class="seg" id="mode"><button data-m="">Felder</button><button data-m="px">Pixel</button></div></div></div></div>
+<div id="ein" hidden><div class="kopf" id="kopf"><button class="btn" id="mehr" hidden>10 neue Fotos laden</button><label class="btn" for="file">Eigenes Foto ausmalen</label></div><div id="stufeRow" hidden><span>Was soll nachgeladen werden?</span><div class="seg" id="art"><button data-a="foto">Fotos</button><button data-a="gemaelde">Gemälde</button><button data-a="mode">Mode</button><button data-a="comic">Comic</button></div></div></div></div>
 <div class="wrap" id="neuRow"><p id="neu" role="status" hidden></p></div>
 <div class="wrap" id="cats"></div>
 <div class="wrap" id="cards"></div>
@@ -115,7 +122,7 @@ h1,h2{font-weight:800;line-height:1.1;margin:0}#home h1{font-family:'Dancing Scr
 <button class="ic" id="more" aria-label="Menü"><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="4"/></svg></button>
 </div>
 <div id="stage"><label id="hap"><input id="hsw" type="checkbox" switch tabindex="-1" aria-hidden="true"><canvas id="cv"></canvas></label><canvas id="gl" aria-hidden="true"></canvas><div id="toast" role="status"></div>
-<div id="menu" hidden><button id="fit">Ganzes Bild zeigen</button><button id="save" hidden>Bild als PNG sichern</button><button id="reset">Von vorn anfangen</button></div>
+<div id="menu" hidden><button id="fit">Ganzes Bild zeigen</button><button id="save" hidden>Bild als PNG sichern</button><button id="andere">In anderer Art malen</button><button id="reset">Von vorn anfangen</button></div>
 </div>
 <div class="bar" id="tools"><div class="seg"><button id="tBrush" aria-pressed="true">Malen</button><button id="tFill" aria-pressed="false">Füllen</button><button id="tMove" aria-pressed="false">Bewegen</button></div><button class="ic" id="size" aria-label="Stiftbreite"><i></i></button></div>
 <div id="pal"></div>
@@ -202,7 +209,9 @@ function raster(S,w,h,pal,L=80){ // haeufigste Farbe je Kaestchen
   for(let y=0;y<h;y++){const a=(y*ch/h|0)*cw;for(let x=0;x<w;x++)v[(a+(x*cw/w|0))*m+S[y*w+x]]++}
   for(let c=0;c<ix.length;c++){let b=0;for(let i=0;i<m;i++)if(v[c*m+i]>b){b=v[c*m+i];ix[c]=i}}
   return{w:cw,h:ch,ix,pal,cs:Math.round(1600/L)}}
-function cellsOf(id){const a=ART.find(x=>x.id===id);if(a){const pop=a.cat==='comic',q=artIndex(a,pop?1228800:307200);return raster(q.ix,q.W,q.H,q.pal,pop?130:GRID[a.lv])}const o=fassung(id);if(o.foto)return{w:o.w,h:o.h,ix:o.ix,pal:o.pal,cs:Math.round(1600/Math.max(o.w,o.h))};return raster(o.ix,o.w,o.h,o.pal,o.L)}
+// Gezeichnete Bilder: "katze~mittel~px". Ohne Angabe: Felder ganz fein, Pixel wie frueher (alte Malstaende)
+const artVon=id=>ART.find(x=>x.id===stamm(id)),KAESTCHEN={einfach:64,mittel:90,foto:140},FELDMIN={einfach:1200,mittel:420,foto:170};
+function cellsOf(id){const a=artVon(id);if(a){const st=id.split('~')[1],pop=a.cat==='comic',q=artIndex(a,pop||st?1228800:307200);return raster(q.ix,q.W,q.H,q.pal,st?KAESTCHEN[st]:pop?130:GRID[a.lv])}const o=fassung(id);if(o.foto)return{w:o.w,h:o.h,ix:o.ix,pal:o.pal,cs:Math.round(1600/Math.max(o.w,o.h))};return raster(o.ix,o.w,o.h,o.pal,o.L)}
 function cellMap(c){const CS=c.cs,W=c.w*CS,H=c.h*CS,N=W*H,n=c.w*c.h,ix=new Uint8Array(N),reg=new Int32Array(N),px=new Int32Array(N),st=[];let q=0;
   for(let i=0;i<n;i++){st.push(q);const X=i%c.w*CS,Y=(i/c.w|0)*CS;for(let y=Y;y<Y+CS;y++)for(let x=X;x<X+CS;x++){const p=y*W+x;ix[p]=c.ix[i];reg[p]=i;px[q++]=p}}
   st.push(N);return{W,H,ix,pal:c.pal,k:{reg,px,st,n}}}
@@ -234,7 +243,7 @@ let G=null,view={s:1,x:0,y:0},tool='brush',size=1,pxSize=0,mode='',replaying=fal
 const SZ=[7,14,26],cv=$('cv'),ctx=cv.getContext('2d');
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),lum=c=>c[0]*.299+c[1]*.587+c[2]*.114;
 function build(id){
-  const cells=id.endsWith(PX)?cellsOf(base(id)):null,art=ART.find(a=>a.id===id),src=cells?cellMap(cells):art?artIndex(art):photoIndex(feldBild(fassung(id))),{W,H,ix,pal}=src,N=W*H,k=src.k||clean(ix,W,H,src.min),n=k.n;
+  const cells=id.endsWith(PX)?cellsOf(base(id)):null,art=cells?null:artVon(id),src=cells?cellMap(cells):art?{...artIndex(art),min:FELDMIN[id.split('~')[1]]||170}:photoIndex(feldBild(fassung(id))),{W,H,ix,pal}=src,N=W*H,k=src.k||clean(ix,W,H,src.min),n=k.n;
   const col=new Uint8Array(n),box=new Int32Array(n*4),line=new Uint8Array(N);
   for(let i=0;i<n;i++){col[i]=ix[k.px[k.st[i]]];let a=W,b=H,c=0,d=0;for(let j=k.st[i];j<k.st[i+1];j++){const p=k.px[j],y=p/W|0,x=p-y*W;if(x<a)a=x;if(x>c)c=x;if(y<b)b=y;if(y>d)d=y}box.set([a,b,c,d],i*4)}
   for(let y=0;y<H-1;y++)for(let x=0;x<W-1;x++){const p=y*W+x,r=k.reg[p];if(k.reg[p+1]!==r){line[p]=cells?90:200;if(!cells||cells.cs>15)line[p+1]=line[p]}if(k.reg[p+W]!==r){line[p]=cells?90:200;if(!cells||cells.cs>15)line[p+W]=line[p]}}
@@ -263,7 +272,7 @@ function flush(a,b,c,d){G.g.putImageData(G.img,0,0,a,b,c-a+1,d-b+1);Licht.neu(a,
 function shadeReg(r){for(let j=G.st[r];j<G.st[r+1];j++)shade(G.px[j])}
 const flushReg=r=>flush(...G.box.subarray(r*4,r*4+4));
 function shadeCol(c){let a=G.W,b=G.H,x=0,y=0;for(let r=0;r<G.n;r++)if(G.col[r]===c&&!G.done[r]){shadeReg(r);const q=r*4;a=Math.min(a,G.box[q]);b=Math.min(b,G.box[q+1]);x=Math.max(x,G.box[q+2]);y=Math.max(y,G.box[q+3])}if(x>=a)flush(a,b,x,y)}
-const FASSUNG=6; // zaehlt werkzeug/spiel.py hoch
+const FASSUNG=7; // zaehlt werkzeug/spiel.py hoch
 const nativ=n=>self.webkit?.messageHandlers?.[n]; // nur in der iPhone-App vorhanden
 /* ---------- Licht: Glitzer, der auf Bewegung reagiert ----------
    Jedes Koernchen ist ein winziger Spiegel mit eigener Neigung. Es blitzt nur auf, wenn das Licht genau passt.
@@ -469,40 +478,53 @@ const spaeter=(c,f)=>{jobs.push({c,f});setTimeout(work)};
 // Startseite: Fotos als Originalfoto zeigen, verkleinert und nacheinander gezeichnet
 function origBild(o){const k=o.id+'~orig';if(thumbs[k])return thumbs[k];const c=document.createElement('canvas');c.width=3;c.height=4;c.classList.add('wart');
   spaeter(c,async()=>{const i=new Image;i.src=o.src;await i.decode();const f=480/Math.min(i.naturalWidth,i.naturalHeight);c.width=Math.round(i.naturalWidth*f);c.height=Math.round(i.naturalHeight*f);const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(i,0,0,c.width,c.height);c.classList.remove('wart')});return thumbs[k]=c}
-function thumb(id){if(thumbs[id])return thumbs[id];const b=base(id),px=id.endsWith(PX),a=ART.find(x=>x.id===b),c=document.createElement('canvas');if(px)c.className='pix';
+function thumb(id){if(thumbs[id])return thumbs[id];const b=base(id),px=id.endsWith(PX),a=artVon(b),c=document.createElement('canvas');if(px)c.className='pix';
   if((b.includes('~')||alt(id))&&!fertigeStufe(id)&&!a){const o=mem.photo[stamm(b)];paintIdx(c,px?cellsOf(o.id):feldBild(o));c.classList.add('wart');spaeter(c,async()=>{if(!await bereit(id))return;paintIdx(c,px?cellsOf(b):feldBild(fassung(b)));c.classList.remove('wart')})}
   else if(px)spaeter(c,()=>paintIdx(c,cellsOf(b)));
+  else if(a&&b.includes('~'))spaeter(c,()=>{const q=artIndex(a,480000);clean(q.ix,q.W,q.H,FELDMIN[b.split('~')[1]]/4);paintIdx(c,{w:q.W,h:q.H,ix:q.ix,pal:q.pal})});
   else if(a){const w=a.w||900,h=a.h||1200;c.width=360;c.height=360*h/w;const g=c.getContext('2d');g.scale(360/w,360/w);a.draw(pen(g,i=>a.pal[i]))}else paintIdx(c,feldBild(fassung(b)));return thumbs[id]=c}
 function paintIdx(c,o){c.width=o.w;c.height=o.h;const g=c.getContext('2d'),d=g.createImageData(o.w,o.h),q=o.pal.map(rgb);for(let p=0;p<o.ix.length;p++){d.data.set(q[o.ix[p]],p*4);d.data[p*4+3]=255}g.putImageData(d,0,0)}
 let stil='foto';
-function modes(){for(const b of $('mode').children)b.setAttribute('aria-pressed',b.dataset.m===mode);for(const b of $('mSeg').children)b.setAttribute('aria-pressed',b.dataset.m===stil);$('kRow').hidden=$('dRow').hidden=stil==='foto';$('dRow').firstChild.data=stil?'Kästchen':'Feldgröße'}
+function modes(){for(const b of $('mSeg').children)b.setAttribute('aria-pressed',b.dataset.m===stil);$('kRow').hidden=$('dRow').hidden=stil==='foto';$('dRow').firstChild.data=stil?'Kästchen':'Feldgröße'}
 function setMode(m){mode=m;try{localStorage.setItem('mzn-mode',m)}catch{}modes()}
-$('mode').onclick=e=>{const m=e.target.dataset.m;if(m!=null){setMode(m);cards()}};
 // Einstellungen auf der Startseite: normalerweise zugeklappt, rechts steht kurz, was gerade gilt
 let einAuf=false;
-function einZeigen(){$('ein').hidden=!einAuf;$('einKnopf').setAttribute('aria-expanded',einAuf);$('einText').textContent=einAuf?'':($('stufeRow').hidden?'':STUFEN[stufe][0]+', ')+(mode?'Pixel':'Felder')}
+function einZeigen(){$('ein').hidden=!einAuf;$('einKnopf').setAttribute('aria-expanded',einAuf);$('einText').textContent=einAuf?'':'Bilder laden'}
 const einZu=()=>{einAuf=false;einZeigen()};
 $('einKnopf').onclick=()=>{einAuf=!einAuf;einZeigen()};
 let cat='alle';try{cat=localStorage.getItem('mzn-thema')||'alle'}catch{}
 const CATS=[['alle','Alle'],['comic','Comics'],['mode','Mode'],['essen','Essen'],['tiere','Tiere'],['orte','Natur und Orte'],['muster','Mandalas']],RANG=CATS.map(c=>c[0]),neu=x=>x.seit&&Date.now()-Date.parse(x.seit)<18144e5;
 $('cats').onclick=e=>{const c=e.target.dataset.c;if(c){cat=c;try{localStorage.setItem('mzn-thema',c)}catch{}cards()}};
 // Name und Herkunft zu einer Kennung; null, wenn das Foto geloescht wurde
-function wer(id){const b=base(id),a=ART.find(x=>x.id===b);if(a)return a.name;const o=mem.photo[stamm(b)];if(!o)return null;if(o.auto)return o.name;const l=Object.values(mem.photo).filter(x=>!x.auto).sort((x,y)=>x.at-y.at);return'Mein Foto '+(l.indexOf(o)+1)}
+function wer(id){const b=base(id),a=artVon(b);if(a)return a.name;const o=mem.photo[stamm(b)];if(!o)return null;if(o.auto)return o.name;const l=Object.values(mem.photo).filter(x=>!x.auto).sort((x,y)=>x.at-y.at);return'Mein Foto '+(l.indexOf(o)+1)}
 function cards(){if(tab==='neu')wahl=null;modes();const L={arbeit:[],fertig:[]};for(const s of Object.values(mem.prog)){const t=stand(s);if(L[t]&&wer(s.id))L[t].push(s)}
   for(const b of $('nav').children){b.setAttribute('aria-pressed',b.dataset.t===tab);const i=b.querySelector('i');if(i)i.textContent=L[b.dataset.t].length||''}
   const start=tab==='neu';$('titel').textContent=start?'My happy Place':tab==='arbeit'?'In Arbeit':'Fertig gemalt';$('einWrap').hidden=$('neuRow').hidden=$('cats').hidden=!start;einZeigen();
   wahlZeigen();if(!start)return mappe(L[tab].sort((a,b)=>b.upd-a.upd));if(!RANG.includes(cat))cat='alle';$('cats').innerHTML=CATS.map(([i,n])=>`<button data-c="${i}" aria-pressed="${i===cat}">${n}</button>`).join('');
-  const pass=x=>cat==='alle'||x.cat===cat||x.thema===cat||cat==='comic'&&x.art==='comic',rang=(a,b)=>RANG.indexOf(a.cat)-RANG.indexOf(b.cat);const w=$('cards'),sx=mode?PX:'';w.textContent='';const alle=Object.values(mem.photo).sort((a,b)=>b.at-a.at),ph=alle.filter(o=>!o.auto&&!o.weg),web=alle.filter(o=>o.auto&&!o.weg&&pass(o));
-  const pop=['Pop-Art-Comics',ART.filter(x=>x.cat==='comic'&&!x.weg&&pass(x)).sort((a,b)=>(b.gen||0)-(a.gen||0))],fertige=new Set(L.fertig.map(s=>stamm(s.id))),groups=[...(art==='comic'||cat==='comic'?[pop]:[]),...Object.keys(ARTEN).sort((a,b)=>(b===art)-(a===art)).map(k=>[ARTEN[k][1],web.filter(o=>(o.art||'foto')===k).map(o=>({id:inStufe(o,stufe),name:o.name,mine:1}))]),...(art==='comic'||cat==='comic'?[]:[pop]),['Neu für dich',ART.filter(x=>neu(x)&&pass(x)).reverse()],['Meine Fotos',cat!=='alle'?[]:ph.map((o,i)=>({id:o.id,name:'Mein Foto '+(ph.length-i),mine:1}))],...[[1,'Einfach'],[2,'Mittel'],[3,'Detailliert']].map(([l,t])=>[t,ART.filter(x=>x.lv===l&&x.cat!=='comic'&&pass(x)&&!neu(x)).sort(rang)])];
+  const pass=x=>cat==='alle'||x.cat===cat||x.thema===cat||cat==='comic'&&x.art==='comic',rang=(a,b)=>RANG.indexOf(a.cat)-RANG.indexOf(b.cat);const w=$('cards');w.textContent='';const alle=Object.values(mem.photo).sort((a,b)=>b.at-a.at),ph=alle.filter(o=>!o.auto&&!o.weg),web=alle.filter(o=>o.auto&&!o.weg&&pass(o));
+  const pop=['Pop-Art-Comics',ART.filter(x=>x.cat==='comic'&&!x.weg&&pass(x)).sort((a,b)=>(b.gen||0)-(a.gen||0))],da=new Set([...L.fertig,...L.arbeit].map(s=>stamm(s.id))),groups=[...(art==='comic'||cat==='comic'?[pop]:[]),...Object.keys(ARTEN).sort((a,b)=>(b===art)-(a===art)).map(k=>[ARTEN[k][1],web.filter(o=>(o.art||'foto')===k).map(o=>({id:o.id,name:o.name,mine:1}))]),...(art==='comic'||cat==='comic'?[]:[pop]),['Neu für dich',ART.filter(x=>neu(x)&&pass(x)).reverse()],['Meine Fotos',cat!=='alle'?[]:ph.map((o,i)=>({id:o.id,name:'Mein Foto '+(ph.length-i),mine:1}))],['Gezeichnete Bilder',ART.filter(x=>x.cat!=='comic'&&pass(x)&&!neu(x)).sort((a,b)=>rang(a,b)||a.lv-b.lv)]];
   if(cat==='comic'){const b=document.createElement('button');b.className='btn breit';b.id='comicNeu';b.textContent='10 neue Comics zeichnen';b.onclick=()=>{scrollTo({top:0,behavior:'smooth'});comicsZeichnen()};w.append(b)}
-  let zahl=0;for(const[title,alleX]of groups){const list=alleX.filter(x=>!fertige.has(stamm(x.id))&&stand(mem.prog[x.id+sx])==='neu');if(!list.length)continue;zahl+=list.length;const h=document.createElement('h2');h.textContent=title;w.append(h);for(const x of list){const id=x.id+sx,s=mem.prog[id],cell=document.createElement('div'),b=document.createElement('button');cell.className='cell';b.className='card';
+  let zahl=0;for(const[title,alleX]of groups){const list=alleX.filter(x=>!da.has(x.id));if(!list.length)continue;zahl+=list.length;const h=document.createElement('h2');h.textContent=title;w.append(h);for(const x of list){const id=x.id,cell=document.createElement('div'),b=document.createElement('button');cell.className='cell';b.className='card';
     const foto=x.mine&&mem.photo[stamm(id)];b.append(foto?.src?origBild(foto):thumb(id));
-    const n=document.createElement('b');n.textContent=x.name;b.append(n);b.onclick=()=>open(id);cell.append(b);
+    const n=document.createElement('b');n.textContent=x.name;b.append(n);b.onclick=()=>waehle(id);cell.append(b);
     if(x.gen){const d=document.createElement('button');d.className='del';d.textContent='✕';d.setAttribute('aria-label','Comic löschen');d.onclick=async()=>{if(d.textContent==='✕'){d.textContent='Löschen?';setTimeout(()=>d.textContent='✕',3000);return}if(angefangen(x.id)){x.weg=1;await put('bild',{...mem.bild[x.id],weg:1})}else{await del('bild',x.id);ART.splice(ART.indexOf(x),1)}cards()};cell.append(d)}
     if(x.mine){const d=document.createElement('button');d.className='del';d.textContent='✕';d.setAttribute('aria-label','Foto löschen');d.onclick=async()=>{if(d.textContent==='✕'){d.textContent='Löschen?';setTimeout(()=>d.textContent='✕',3000);return}const o=mem.photo[stamm(x.id)];if(angefangen(o.id)){o.weg=1;await put('photo',o)}else{await del('photo',o.id);for(const k of Object.keys(mem.prog))if(stamm(k)===o.id)await del('prog',k);for(const k in thumbs)if(stamm(k)===o.id)delete thumbs[k]}cards()};cell.append(d)}
     w.append(cell)}}
   if(!zahl)leer('Hier hast du schon alles angefangen oder fertig gemalt.','Alle Themen zeigen',()=>{cat='alle';cards()})}
 function leer(text,knopf,f){const d=document.createElement('div'),p=document.createElement('p'),b=document.createElement('button');d.className='leer';p.textContent=text;b.className='btn';b.textContent=knopf;b.onclick=f;d.append(p,b);$('cards').append(d)}
+// Malart je Bild: Felder oder Pixel und die Staerke, mit Vorschau. Die letzte Wahl ist beim naechsten Bild voreingestellt
+let wb=null;
+const staerken=o=>{const p=mem.photo[o];if(!p)return RG.map(k=>[k,STUFEN[k][0]]);const e=p.st||'foto',l=RG.map(k=>[k,STUFEN[k][0],!p.src&&(!p.auto||RG.indexOf(k)>RG.indexOf(e))]);return p.auto||p.foto&&p.src?l:[['selbst','Wie erstellt'],...(p.src?l:[])]};
+const malId=(o,px,st)=>{const p=mem.photo[o],x=px?PX:'';if(st==='selbst')return o+x;if(p)return(p.auto||p.foto?inStufe(p,st):o+'~'+st)+x;return st==='foto'&&!px?o:o+'~'+st+x};
+function waehle(o){if(opening)return;const l=staerken(o).filter(k=>!k[2]);wb={o,px:mode,st:(l.find(k=>k[0]===stufe)||l[l.length-1])[0]};$('aName').textContent=wer(o);$('auswahl').hidden=false;document.body.style.overflow='hidden';wahlBild();$('aLos').focus({preventScroll:true})}
+function wahlBild(){const id=malId(wb.o,wb.px,wb.st),s=mem.prog[id],t=stand(s);for(const b of $('aArt').children)b.setAttribute('aria-pressed',b.dataset.m===wb.px);
+  $('aSt').innerHTML=staerken(wb.o).map(([k,n,aus])=>`<button data-s="${k}" aria-pressed="${k===wb.st}"${aus?' disabled':''}>${n}</button>`).join('');$('aBild').replaceChildren(thumb(id));
+  $('aLos').textContent=t==='arbeit'?'Weitermalen':t==='fertig'?'Fertiges Bild ansehen':'Losmalen'}
+function wahlZu(){wb=null;$('auswahl').hidden=true;$('aBild').textContent='';document.body.style.overflow='';if(!$('home').hidden)cards()}
+$('aArt').onclick=e=>{const m=e.target.dataset.m;if(m!=null){wb.px=m;wahlBild()}};$('aSt').onclick=e=>{const k=e.target.dataset.s;if(k){wb.st=k;wahlBild()}};
+$('aZu').onclick=wahlZu;$('auswahl').onclick=e=>{if(e.target===$('auswahl'))wahlZu()};addEventListener('keydown',e=>{if(e.key==='Escape'&&wb)wahlZu()});
+$('aLos').onclick=()=>{const{o,px,st}=wb,id=malId(o,px,st);setMode(px);if(STUFEN[st]){stufe=st;merk('mzn-stufe',st)}wahlZu();open(id)};
+$('andere').onclick=()=>{const o=stamm(G.id);$('menu').hidden=true;home();waehle(o)};
 // Auswahl zum Zuruecksetzen: null = aus, sonst die angetippten Bilder
 let wahl=null;
 function wahlZeigen(){$('wahl').hidden=!wahl;$('nav').hidden=!!wahl;const b=$('wZurueck');b.dataset.sure='';if(!wahl)return;b.disabled=!wahl.size;b.textContent=wahl.size?`${wahl.size} zurücksetzen`:'Zurücksetzen';const k=[...$('cards').querySelectorAll('.card')];$('wAlle').textContent=k.length&&wahl.size===k.length?'Keine':'Alle'}
@@ -516,7 +538,7 @@ function mappe(l){const w=$('cards'),fertig=tab==='fertig';w.textContent='';
   {const z=document.createElement('div'),t=document.createElement('span'),b=document.createElement('button');z.className='wzeile';t.textContent=wahl?'Tippe die Bilder an, die du neu malen möchtest.':'';z.append(t);if(!wahl){b.className='btn';b.textContent='Auswählen';b.onclick=()=>{wahl=new Set;cards()};z.append(b)}w.append(z)}
   for(const s of l){const cell=document.createElement('div'),b=document.createElement('button'),n=document.createElement('b'),a=document.createElement('span');cell.className='cell';b.className='card';
     if(s.thumb){const i=new Image;i.src=s.thumb;i.alt='';b.append(i)}else b.append(thumb(s.id));
-    a.className='art';{const o=mem.photo[stamm(s.id)];a.textContent=(s.id.endsWith(PX)?'Pixel':'Felder')+(o?.auto?', '+STUFEN[base(s.id).split('~')[1]||o.st||'foto'][0]:'')}n.textContent=wer(s.id)+(fertig?'':s.pct?` (${s.pct} %)`:' (unter 1 %)');b.append(n);
+    a.className='art';{const o=mem.photo[stamm(s.id)];a.textContent=(s.id.endsWith(PX)?'Pixel':'Felder')+((v=>v?', '+STUFEN[v][0]:'')(base(s.id).split('~')[1]||(o?.auto?o.st||'foto':'')))}n.textContent=wer(s.id)+(fertig?'':s.pct?` (${s.pct} %)`:' (unter 1 %)');b.append(n);
     if(!fertig){const m=document.createElement('span');m.className='meter';m.innerHTML=`<i style="width:${Math.max(2,+s.pct||0)}%"></i>`;b.append(m)}
     b.dataset.id=s.id;if(wahl){b.setAttribute('aria-pressed',wahl.has(s.id));const h=document.createElement('span');h.className='haken';h.innerHTML='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';b.append(h);b.onclick=()=>{const an=!wahl.has(s.id);wahl[an?'add':'delete'](s.id);b.setAttribute('aria-pressed',an);wahlZeigen()}}else b.onclick=()=>open(s.id);cell.append(b,a);w.append(cell)}}
 /* ---------- Stil "Wie Foto": feine Kaestchen, viele abgestufte Farbtoene ---------- */
@@ -554,7 +576,7 @@ const themen=a=>a==='gemaelde'?GEMAELDE:a==='mode'?MODEBILDER:THEMEN;
 const NICHT_KUNST=/\bbw\b|nude|naked|venus|bath|skull|vanitas|\bdead\b|death|hunt|\bgame\b|hare|plucked|crucif|martyr|battle|\bwar\b|verso|frame|chart|cover|pattern|corset|lingerie|casanova|monogram|sketch|\bstudy\b|torquat|stereo|photograph/i;
 const NICHT=/smok|cigar|nude|naked|lingerie|bikini|gun|blood|dead|monochrome|black.and.white|portrait|\b(19|20)\d\d\b/i;
 // Stufen beim Nachladen: Kaestchen auf der langen Seite, Farben, Farben und Feinheit der Felder
-const STUFEN={einfach:['Einfach',44,12,12,3],mittel:['Mittel',88,40,32,0],foto:['Wie Foto',150,100,100,2]};
+const STUFEN={einfach:['Einfach',44,12,12,3],mittel:['Mittel',88,40,32,0],foto:['Sehr detailliert',150,100,100,2]};
 let laedt=false,stufe='foto';try{const v=localStorage.getItem('mzn-stufe');if(STUFEN[v])stufe=v}catch{}
 // Nur noch fuer frueher angefangene Comic-Bilder aus Fotos (echt = Foto dazu). Sie haben glatte Flaechen und Umrisse: weniger Farben, dafuer kaum weichzeichnen
 const STUFEN_COMIC={einfach:['Einfach',56,12,12,0],mittel:['Mittel',88,26,26,0],foto:['Wie Foto',130,48,48,1]};
@@ -563,8 +585,7 @@ const ARTEN={foto:['Fotos','Echte Fotos'],gemaelde:['Gemälde','Gemälde'],mode:
 let art='foto';try{const v=localStorage.getItem('mzn-art');if(ARTEN[v])art=v}catch{}
 const mehrText=()=>art==='comic'?'10 neue Comics zeichnen':`10 neue ${ARTEN[art][0]} laden`;
 $('art').onclick=e=>{const v=e.target.dataset.a;if(v&&v!==art&&!laedt){art=v;merk('mzn-art',v);stufenZeigen();cards()}};
-function stufenZeigen(){for(const b of $('art').children)b.setAttribute('aria-pressed',b.dataset.a===art);if(!laedt)$('mehr').textContent=mehrText();for(const b of $('stufe').children)b.setAttribute('aria-pressed',b.dataset.s===stufe)}
-$('stufe').onclick=e=>{const v=e.target.dataset.s;if(v&&v!==stufe){stufe=v;merk('mzn-stufe',v);stufenZeigen();cards()}};
+function stufenZeigen(){for(const b of $('art').children)b.setAttribute('aria-pressed',b.dataset.a===art);if(!laedt)$('mehr').textContent=mehrText()}
 // Jedes echte Foto gibt es in allen Stufen. Die Stufe, in der es geladen wurde, behaelt die alte Kennung
 // (daran haengt der Malstand), die anderen heissen "web-123~mittel" und werden erst bei Bedarf gerechnet.
 const RG=['einfach','mittel','foto'];
@@ -651,7 +672,7 @@ const tag=()=>{const d=new Date;return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+
 // Die iPhone-App hat eine neue Fassung geladen. Umschalten nur auf der Startseite, nie mitten im Malen.
 let neuDa=false;
 self.neueFassung=()=>{neuDa=true;umschalten()};
-function umschalten(){if(neuDa&&!G&&!opening&&!laedt&&!wahl&&!einAuf&&!$('home').hidden&&$('photo').hidden){neuDa=false;try{sessionStorage.setItem('mzn-neu','1')}catch{}nativ('fassung')?.postMessage('laden')}}
+function umschalten(){if(neuDa&&!G&&!opening&&!laedt&&!wahl&&!wb&&!einAuf&&!$('home').hidden&&$('photo').hidden){neuDa=false;try{sessionStorage.setItem('mzn-neu','1')}catch{}nativ('fassung')?.postMessage('laden')}}
 setInterval(umschalten,3000);
 function fassungMelden(){$('fassungText').textContent='Fassung '+FASSUNG;nativ('fassung')?.postMessage('bereit');let n;try{n=sessionStorage.getItem('mzn-neu');sessionStorage.removeItem('mzn-neu')}catch{}
   if(n&&$('neu').hidden){const t=$('neu').textContent='My happy Place ist auf dem neuesten Stand.';$('neu').hidden=false;setTimeout(()=>{if($('neu').textContent===t)$('neu').hidden=true},6000)}}
@@ -694,7 +715,7 @@ $('pNo').onclick=()=>{ph=made=null;home()};$('pYes').onclick=async()=>{if(!made)
 const hot=self.claude?.hot;hot?.snapshot?.(()=>{if(G&&sv)save();return{open:G?.id||null}});
 try{mode=localStorage.getItem('mzn-mode')==='px'?'px':''}catch{}
 labels();cards();
-const start=async d=>{await loadAll();nachschub();await fotosHeute();fassungMelden();const id=d?.open;if(id&&(mem.photo[stamm(id)]||ART.some(a=>a.id===base(id))))open(id);else if(!G&&!opening&&$('photo').hidden)cards()};
+const start=async d=>{await loadAll();nachschub();await fotosHeute();fassungMelden();const id=d?.open;if(id&&(mem.photo[stamm(id)]||artVon(id)))open(id);else if(!G&&!opening&&$('photo').hidden)cards()};
 hot?.ready?hot.ready(start):start(hot?.data);
 self.__t={get G(){return G},get view(){return view},open};
 }
